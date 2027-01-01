@@ -328,7 +328,8 @@ jobs:
         node run_node.mjs $WHEELS --pytest ../../tests \
           tests/test_util_compute.py tests/test_util_core.py tests/test_not_finite.py \
           tests/test_wgpu_compute_tex.py tests/test_wgpu_render.py \
-          tests/test_wgpu_render_tex.py tests/test_wgpu_texture.py -k "not spirv"
+          tests/test_wgpu_render_tex.py tests/test_wgpu_texture.py \
+          tests/test_web_adapter.py -k "not spirv"
 
   website:
     name: Website (pygfxdawn examples in the browser)

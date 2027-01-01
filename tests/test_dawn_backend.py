@@ -504,3 +504,16 @@ def test_release_on_the_event_pump_thread_is_deferred(device):
     dawn.process_events()
     assert buffer._internal is None
     assert not _event_pump.deferred
+
+
+def test_buffer_map_failure_unmaps():
+    # A mapping that fails must not leave the buffer "pending": then every later
+    # map_async() fails with that, which hides the real error (a lost device)
+    device = wgpu.gpu.request_adapter_sync().request_device_sync()
+    buf = device.create_buffer(size=16, usage="COPY_DST|MAP_READ")
+    promise = buf.map_async("READ")
+    assert buf.map_state == "pending"
+    buf.destroy()
+    with pytest.raises(RuntimeError, match="Could not map buffer"):
+        promise.sync_wait()
+    assert buf.map_state == "unmapped"

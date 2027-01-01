@@ -3,6 +3,7 @@
 import sys
 import time
 import types
+import logging
 import collections
 import threading
 import ctypes
@@ -17,6 +18,8 @@ from ...classes import (
     GPUPipelineError,
     GPUValidationError,
 )
+
+logger = logging.getLogger("wgpudawn")
 
 ERROR_TYPES = {
     "": GPUError,
@@ -143,6 +146,71 @@ def get_wgpu_instance(extras=None):
             struct.requiredFeatures = features
         _the_instance = lib.wgpuCreateInstance(struct)
     return _the_instance
+
+
+# Chromium on Linux allocates the textures of a canvas on the GPU that it draws
+# the page with, also when the adapter is another GPU. On a machine with two
+# GPUs (e.g. a laptop with Intel and NVIDIA), the first get_current_texture()
+# then loses the device ("Requested allocation size (1228800) is smaller than
+# the image requires (1310720)", or VK_ERROR_OUT_OF_DEVICE_MEMORY). Which GPU one
+# gets depends on the power preference and, without one, on whether the
+# machine runs on battery. So draw to a canvas of one pixel, and when that
+# loses the device, use the other power preference if that one does work.
+_WEB_FIND_POWER_PREFERENCE = """
+(async (wanted) => {
+  if (!/Linux/.test(navigator.userAgent) || /Android/.test(navigator.userAgent)) return wanted;
+  const canPresent = async (powerPreference) => {
+    let device;
+    try {
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference });
+      device = await adapter.requestDevice();
+      let lost = false;
+      const loss = device.lost.then(() => { lost = true; });
+      const context = new OffscreenCanvas(1, 1).getContext('webgpu');
+      context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat() });
+      const encoder = device.createCommandEncoder();
+      encoder.beginRenderPass({ colorAttachments: [{
+        view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
+      }] }).end();
+      device.queue.submit([encoder.finish()]);
+      await Promise.race([loss, device.queue.onSubmittedWorkDone()]);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return !lost;
+    } catch {
+      return false;
+    } finally {
+      if (device) device.destroy();
+    }
+  };
+  if (await canPresent(wanted)) return wanted;
+  const other = wanted === 'low-power' ? 'high-performance' : 'low-power';
+  return (await canPresent(other)) ? other : wanted;
+})
+"""
+_web_power_preferences = {}  # the wanted one -> JS promise of the one to use
+
+
+def web_find_power_preference(wanted, callback, error_callback):
+    """Call ``callback`` with the power preference whose adapter can draw to a canvas.
+
+    That is ``wanted``, unless only the other one works. Browser only.
+    """
+    from pyodide.code import run_js
+
+    def found(power_preference):
+        if power_preference != wanted:
+            logger.warning(
+                f"The {wanted} GPU adapter cannot draw to a canvas in this browser, using the {power_preference} one."
+            )
+        try:
+            callback(power_preference)
+        except Exception as err:
+            error_callback(err)
+
+    if wanted not in _web_power_preferences:
+        find = run_js(_WEB_FIND_POWER_PREFERENCE)
+        _web_power_preferences[wanted] = find(wanted)
+    _web_power_preferences[wanted].then(found, error_callback)
 
 
 _canvas_count = 0

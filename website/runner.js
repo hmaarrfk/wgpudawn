@@ -401,6 +401,12 @@ export async function hasDevice() {
   return !deviceLost(await booted);
 }
 
+// The GPU that the example draws with ('' when it is not known)
+export async function gpuName() {
+  if (!booted || crashed) return '';
+  return (await booted).runPython('import webhost; webhost.gpu_name()');
+}
+
 // End what the last example left running (canvases, callbacks, tasks)
 async function teardown(py) {
   const previous = sink;

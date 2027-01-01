@@ -157,6 +157,10 @@ if (/[?&]ex=/.test(location.search) || /run\.html$/.test(location.pathname)) doc
             <button class="iconbtn" id="full" type="button" title="Fullscreen" aria-label="Fullscreen"><svg class="icon"><use href="#i-full"/></svg></button>
           </div>
         </div>
+        <div class="trouble" id="trouble" hidden>
+          <p><b>Something went wrong.</b> Help us fix it: this tests your browser and GPU, and makes a report that you can send us. Nothing is sent by itself.</p>
+          <a class="btn primary" id="diagnose" href="diagnose.html" target="_blank">Create a diagnostic report</a>
+        </div>
       </div>
 
       <div class="meta">

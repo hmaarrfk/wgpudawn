@@ -334,6 +334,17 @@ function openExample(example, how) {
   overlay.hidden = true;
   $('hint').textContent = '';
   $('toast').hidden = true;
+  $('trouble').hidden = true;
+  $('diagnose').href = `diagnose.html?auto=1&ex=${encodeURIComponent(example.id)}`;
+  // What went wrong here goes into the report (diagnose.html reads it, in another tab)
+  $('diagnose').onclick = () => {
+    try {
+      localStorage.setItem('wgpudawn-failure', JSON.stringify({
+        id: example.id, time: new Date().toISOString(), gpu, log: $('log').textContent.slice(0, 6000),
+      }));
+    } catch { /* then the report is without it */ }
+  };
+  let gpu = '';
   $('sign').firstElementChild.setAttribute('href', '#i-alert');
   $('restart').hidden = $('full').hidden = !!example.skip;
   [...$('steps').children].forEach((el) => el.classList.remove('done'));
@@ -410,6 +421,7 @@ function openExample(example, how) {
         // The canvas stays: the example may still draw (a part of) its scene
         say('Error', 'bad', 'It reported an error');
         $('toast').hidden = false;
+        $('trouble').hidden = false;
       }
     }
   }
@@ -423,6 +435,7 @@ function openExample(example, how) {
     say('Error', 'bad', 'It did not start.');
     nav.state = 'failed';
     nav.error = nav.error || message;
+    $('trouble').hidden = false;
     if (detail) {
       const line = document.createElement('span');
       line.className = 'err';
@@ -528,8 +541,7 @@ function openExample(example, how) {
     if (!current()) return;
     // Which GPU drew it
     try {
-      const info = (await navigator.gpu.requestAdapter())?.info;
-      const name = info && (info.description || [info.vendor, info.architecture].filter(Boolean).join(' '));
+      const name = gpu = await runner.gpuName();
       if (name && current()) fact('GPU', name);
     } catch { /* not important */ }
   })();

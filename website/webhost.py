@@ -251,6 +251,22 @@ def device_lost():
         return False
 
 
+def gpu_name():
+    """The GPU that pygfxdawn draws with ("" when it is not known).
+
+    Not always what the browser gives the page: see ``web_find_power_preference``
+    in wgpudawn.
+    """
+    try:
+        from pygfxdawn.renderers.wgpu.engine.shared import Shared
+
+        info = Shared.get_instance().adapter.info
+        vendor = " ".join(filter(None, (info["vendor"], info["architecture"])))
+        return info["description"] or vendor
+    except Exception:
+        return ""
+
+
 def _loops():
     """The event loops of rendercanvasdawn that exist (one per backend in use)."""
     loops = {}
