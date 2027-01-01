@@ -140,15 +140,9 @@ def check_dawn():
 
 
 def check_pygfx():
-    pygfx = json.loads(read("upstream.json"))["pygfx"]
-    pin = pygfx["commit"]
-    # The pin can be on a fork (fixes that are not in pygfx yet)
-    owner = pygfx["repository"].rstrip("/").split("/")[-2]
-    base = pin if owner == "pygfx" else f"{owner}:{pin}"
-    ahead = gh(f"repos/pygfx/pygfx/compare/{base}...main", ".ahead_by")
-    detail = f"pinned {pin[:7]}; pygfx main is {ahead} commits ahead"
-    if owner != "pygfx":
-        detail += f"; the pin is on the fork of {owner} (issue 2)"
+    pin = json.loads(read("upstream.json"))["pygfxdawn"]["commit"]
+    ahead = gh(f"repos/ramonaoptics/pygfxdawn/compare/{pin}...main", ".ahead_by")
+    detail = f"pinned {pin[:7]}; pygfxdawn main is {ahead} commits ahead"
     return ("DUE" if ahead != "0" else "ok"), detail
 
 

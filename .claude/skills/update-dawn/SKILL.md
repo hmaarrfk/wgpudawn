@@ -106,18 +106,17 @@ and `featureStability`, for `allow_experimental_apis`, which comes from
 ## 4. Verify
 
 ```sh
-pip install --no-deps ./tests/wgpu_shim
 ruff format . && ruff check .
 pytest tests codegen                     # includes test_dawn_extras.py: run it where the adapter has the features
-(cd ../pygfx-src && pytest tests)        # pygfx's unit tests on wgpudawn
+(cd ../pygfx-src && pytest tests)        # pygfxdawn's unit tests
 ```
 
 (See `sync-upstream`, step 5, for setting up `../pygfx-src` at the commit that
 `upstream.json` pins, which is what CI tests. Do not move that pin here.)
 Everything must pass. Tint follows the WGSL spec more strictly with each release: when a
 shader is newly rejected, check the spec; if the shader is wrong, fix the
-shader, and if it is a shader that pygfx generates, report it as something to
-fix in pygfx rather than working around it here.
+shader, and if it is a shader that pygfxdawn generates, report it as something to
+fix in pygfxdawn rather than working around it here.
 
 Also run `python tools/bench.py` before and after, and report regressions of
 more than ~20% in the per-call numbers.
@@ -149,7 +148,7 @@ gh run view $run --json jobs --jq '.jobs[] | select(.conclusion != "success") | 
 
 All jobs must pass, including the Pyodide job, which uses the Emdawnwebgpu
 package of the same release, and the Website job, which runs every example of
-pygfx on the new Pyodide wheel (a failure there: `update-website`, step 3).
+pygfxdawn on the new Pyodide wheel (a failure there: `update-website`, step 3).
 Fix what fails and push again (the `ci-doctor` skill has the failure classes
 that this project has seen). A push to `main` cancels the run of the previous
 push, and with it an hour of Dawn builds: do not push anything else meanwhile.

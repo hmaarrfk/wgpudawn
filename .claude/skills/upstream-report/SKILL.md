@@ -67,16 +67,17 @@ m['canvas'].request_draw(m.get('animate') or (lambda: m['renderer'].render(m['sc
 print('drew', m['canvas'].draw().shape)" ../pygfx-src/examples/feature_demo/volume_render1.py 2>&1 | grep -v "^Warning"
 ```
 
-(`../pygfx-src` is installed editable in the development environment, with
-the test shim that makes `import wgpu` wgpudawn; adapt the names `canvas`,
-`renderer`, `scene`, `camera` to the example. Put the checkout back on the
-pinned commit afterwards: step 5 of `sync-upstream`.)
+(`../pygfx-src` is pygfxdawn, installed editable in the development
+environment; adapt the names `canvas`, `renderer`, `scene`, `camera` to the
+example. Put the checkout back on the pinned commit afterwards: step 5 of
+`sync-upstream`.) pygfxdawn has fixes that pygfx does not: before you report,
+check that the code is the same on the `main` of pygfx/pygfx, in a clone of it.
 
 For each root cause, get:
 
 * The file and line in their repository on `main` (the error gives the line
   of the generated shader; find the source with
-  `grep -rn "<the offending line>" ../pygfx-src/pygfx/renderers/wgpu/wgsl/`), as a
+  `grep -rn "<the offending line>" ../pygfx-src/pygfxdawn/renderers/wgpu/wgsl/`), as a
   permalink with the commit hash.
 * The exact error of Tint.
 * The rule: the section of https://www.w3.org/TR/WGSL/ or
@@ -88,7 +89,7 @@ For each root cause, get:
   into a `createShaderModule` call in Chrome. For a limit: the number and
   where it is requested. If a reproduction needs wgpudawn, say so plainly.
 * Whether it is gone: if `main` no longer fails, there is nothing to report.
-  Note that the pin of pygfx can move (`update-website`) and that the note in
+  Note that the pin of pygfxdawn can move (`update-website`) and that the note in
   `website/notes.json` can go.
 
 For wgpu-py, the same with `python tools/upstream_diff.py main` (it fetches
@@ -141,10 +142,11 @@ The body, in their terms, short:
    was prepared by an AI agent and checked by the person who files it.
 
 If the fix is small and you can verify it, prepare it as well: make the change
-in `../pygfx-src` on a branch from their `main`, run their tests on wgpudawn
-(`pytest tests` there) and on wgpu-py (the separate environment of step 2 of
-the `triage` skill, with pygfx installed in it), and save
-`git -C ../pygfx-src diff > nogit/upstream-reports/<project>-<slug>.patch`.
+in a clone of their repository on a branch from their `main`, run their tests on
+wgpu-py (the separate environment of step 2 of the `triage` skill, with pygfx
+installed in it), make the same change in `../pygfx-src` and run its tests
+(`pytest tests` there), and save
+`git -C <their clone> diff > nogit/upstream-reports/<project>-<slug>.patch`.
 A patch that was only run on Dawn is not verified: their path is wgpu-native.
 Follow their contribution conventions (read `CONTRIBUTING` or the last merged
 pull requests for the title style, formatting and whether a changelog entry

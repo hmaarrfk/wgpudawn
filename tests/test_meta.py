@@ -27,9 +27,6 @@ def test_wgpu_py_version():
     assert len(upstream["wgpu-py"]["commit"]) == 40
 
     assert wgpudawn.wgpu_py_version == version
-    # The test-only stand-in for wgpu-py has the version of the real thing
-    shim = read("tests", "wgpu_shim", "pyproject.toml")
-    assert f'\nversion = "{version}"\n' in shim
 
 
 def test_dawn_version():

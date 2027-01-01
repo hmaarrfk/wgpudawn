@@ -1,26 +1,17 @@
-"""Test that wgpu works together with rendercanvas."""
+"""Test that wgpudawn works together with rendercanvasdawn."""
 
 import wgpudawn as wgpu
 import numpy as np
 
-# from rendercanvas import BaseRenderCanvas
-from rendercanvas.offscreen import RenderCanvas
-
-from pytest import skip
+from pytest import importorskip, skip
 from testutils import run_tests, can_use_wgpu_lib
 
 
 if not can_use_wgpu_lib:
     skip("Skipping tests that need the wgpu lib", allow_module_level=True)
 
-# rendercanvas imports wgpu by name, so this only tests wgpudawn when `wgpu`
-# is wgpudawn, i.e. when the test-only shim (tests/wgpu_shim) is installed.
-try:
-    import wgpu as _wgpu_by_name
-except ImportError:
-    _wgpu_by_name = None
-if getattr(_wgpu_by_name, "GPUDevice", None) is not wgpu.GPUDevice:
-    skip("Needs tests/wgpu_shim (rendercanvas imports wgpu)", allow_module_level=True)
+# rendercanvasdawn needs Python 3.14
+RenderCanvas = importorskip("rendercanvasdawn.offscreen").RenderCanvas
 
 
 shader_source = """

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wgpudawn: the pygfx examples, live in your browser</title>
-<meta name="description" content="A gallery of the pygfx examples, running in your browser on Dawn's WebGPU through wgpudawn, a Python package.">
+<title>wgpudawn: the pygfxdawn examples, live in your browser</title>
+<meta name="description" content="A gallery of the pygfxdawn examples, running in your browser on Dawn's WebGPU through wgpudawn, a Python package.">
 <meta name="theme-color" content="#090a0c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffa24a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M4.6 9.6l2 2M19.4 9.6l-2 2'/%3E%3C/svg%3E">
@@ -65,9 +65,9 @@ if (/[?&]ex=/.test(location.search) || /run\.html$/.test(location.pathname)) doc
     <div class="wrap">
       <div class="pitch">
         <p class="eyebrow">Python &middot; WebGPU &middot; Dawn</p>
-        <h1 id="hero-title">The pygfx examples, <em>live in your browser.</em></h1>
+        <h1 id="hero-title">The pygfxdawn examples, <em>live in your browser.</em></h1>
         <p class="lede">
-          Every picture below is an example of <a class="link" href="https://github.com/pygfx/pygfx" target="_blank" rel="noopener">pygfx</a>,
+          Every picture below is an example of <a class="link" href="https://github.com/ramonaoptics/pygfxdawn" target="_blank" rel="noopener">pygfxdawn</a>, the fork of <a class="link" href="https://github.com/pygfx/pygfx" target="_blank" rel="noopener">pygfx</a> for Dawn,
           drawn by Dawn, the WebGPU of your browser, through
           <a class="link" href="https://github.com/hmaarrfk/wgpudawn" target="_blank" rel="noopener">wgpudawn</a>, a Python package.
           Open one and its Python source runs right here. There is no server.
@@ -217,9 +217,8 @@ if (/[?&]ex=/.test(location.search) || /run\.html$/.test(location.pathname)) doc
       </p>
       <p>
         The examples are those of <a class="link" href="https://github.com/pygfx/pygfx" target="_blank" rel="noopener">pygfx</a>,
-        with credit and thanks to its authors. They run on pygfx with a
-        <a class="link" href="https://github.com/hmaarrfk/wgpudawn/issues/2" target="_blank" rel="noopener">few fixes</a>
-        for what browsers are stricter about than wgpu-native; one example (<code>image_histogram</code>) is changed by them.
+        with credit and thanks to its authors. They run on <a class="link" href="https://github.com/ramonaoptics/pygfxdawn" target="_blank" rel="noopener">pygfxdawn</a>, its fork for wgpudawn,
+        which has fixes for what browsers are stricter about than wgpu-native.
       </p>
     </div>
     <div>
@@ -227,6 +226,7 @@ if (/[?&]ex=/.test(location.search) || /run\.html$/.test(location.pathname)) doc
       <ul>
         <li><a class="link" href="https://github.com/hmaarrfk/wgpudawn" target="_blank" rel="noopener">hmaarrfk/wgpudawn</a></li>
         <li><a class="link" href="https://github.com/pygfx/wgpu-py" target="_blank" rel="noopener">pygfx/wgpu-py</a></li>
+        <li><a class="link" href="https://github.com/ramonaoptics/pygfxdawn" target="_blank" rel="noopener">ramonaoptics/pygfxdawn</a></li>
         <li><a class="link" href="https://github.com/pygfx/pygfx" target="_blank" rel="noopener">pygfx/pygfx</a></li>
         <li><a class="link" href="https://dawn.googlesource.com/dawn" target="_blank" rel="noopener">Dawn</a></li>
       </ul>
@@ -243,7 +243,7 @@ if (/[?&]ex=/.test(location.search) || /run\.html$/.test(location.pathname)) doc
 <footer class="foot" id="foot-run">
   <div class="wrap">
     <p class="fine" style="border:0;padding-top:0">
-      An example of <a class="link" href="https://github.com/pygfx/pygfx" target="_blank" rel="noopener">pygfx</a>, with credit to its authors.
+      An example of <a class="link" href="https://github.com/ramonaoptics/pygfxdawn" target="_blank" rel="noopener">pygfxdawn</a>, the fork of <a class="link" href="https://github.com/pygfx/pygfx" target="_blank" rel="noopener">pygfx</a> for Dawn, with credit to the authors of pygfx.
       It runs in this page on Dawn's WebGPU through <a class="link" href="https://github.com/hmaarrfk/wgpudawn" target="_blank" rel="noopener">wgpudawn</a>,
       a Dawn reference implementation that follows the architecture and design of <a class="link" href="https://github.com/pygfx/wgpu-py" target="_blank" rel="noopener">wgpu-py</a>, maintained by AI agents.
       Needs WebGPU: recent Chrome, Edge or Safari.

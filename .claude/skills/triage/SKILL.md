@@ -49,12 +49,11 @@ Reproduce before forming an opinion. Write the report down as the smallest
 script that shows it and run it on the development install (the dev loop is in
 `CLAUDE.md`). Validation errors are raised at the call that causes them, with
 the message of Dawn, so a script almost always tells you what is wrong. When
-the report is about pygfx or rendercanvas on wgpudawn, the script starts with
-`import wgpudawn; wgpudawn.install_as_wgpu()`.
+the report is about pygfx or rendercanvas on wgpudawn, the script uses their
+forks, pygfxdawn and rendercanvasdawn.
 
 Then run the same script on wgpu-py, which is the reference for what the API
-does. It needs its own environment, because the development one has the test
-shim installed under the name `wgpu`:
+does, in an environment of its own:
 
 ```sh
 python -m venv ../venv-wgpu-py && ../venv-wgpu-py/bin/pip install -q wgpu numpy

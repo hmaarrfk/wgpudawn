@@ -88,10 +88,9 @@ curl -s -o /dev/null -w "%{http_code}\n" https://pypi.org/pypi/wgpudawn/<version
   tested nothing:
   `gh run view <run id> --log | grep -E "=+ [0-9]+ passed" | cut -f1,3 | cut -c1-120`
   (one line per job that runs pytest: the 12 `Test ...` jobs with about 209,
-  and lint, Pyodide and pygfx with their own counts).
+  and lint, Pyodide and pygfxdawn with their own counts).
 * `pytest tests/test_meta.py` passes locally: `upstream.json`,
-  `wgpudawn.wgpu_py_version`, the Dawn tag in `build_cffi.py` and the shim
-  version agree.
+  `wgpudawn.wgpu_py_version`, and the Dawn tag in `build_cffi.py` agree.
 * The "Differences with wgpu-py" list and the Platforms section of `README.md`
   are true for this commit (the README is the page on PyPI, and it is frozen
   into the release).

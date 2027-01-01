@@ -5,7 +5,7 @@ An example demonstrating a wgpu app with imgui backend.
 
 # run_example = true
 
-from rendercanvas.auto import RenderCanvas, loop
+from rendercanvasdawn.auto import RenderCanvas, loop
 import wgpudawn as wgpu
 import time
 import numpy as np

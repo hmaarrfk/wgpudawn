@@ -4,8 +4,8 @@
 name: CI
 
 # Lints, builds the sdist and one (abi3) wheel per platform with Dawn linked
-# in, tests the wheels (also by running the test suite of pygfx on top of
-# wgpudawn), builds and deploys the website (the examples of pygfx running in
+# in, tests the wheels (also by running the test suite of pygfxdawn
+# on them), builds and deploys the website (the examples of pygfxdawn running in
 # the browser), and publishes to PyPI when a version tag is pushed.
 
 on:
@@ -195,13 +195,13 @@ jobs:
       run: |
         sudo apt-get update -y -qq
         sudo apt-get install -y mesa-vulkan-drivers libvulkan1
-    - name: Install the wheel, the test-only wgpu shim, and test dependencies
+    - name: Install the wheel and test dependencies
       run: |
         # Test the wheel, not the source tree (which has no compiled extension)
         rm -rf wgpudawn
         pip install dist/*.whl
-        pip install ./tests/wgpu_shim
-        pip install numpy pytest psutil imageio anyio trio rendercanvas
+        # rendercanvasdawn needs Python 3.14: its tests are skipped on older ones
+        pip install numpy pytest psutil imageio anyio trio "rendercanvasdawn; python_version >= '3.14'"
     - name: Show adapters
       run: |
         python -c "import wgpudawn; print(wgpudawn.__version__); print(wgpudawn.diagnostics.dawn_info.get_dict()); [print(a.summary, sorted(a.features)) for a in wgpudawn.gpu.enumerate_adapters_sync()]"
@@ -212,17 +212,17 @@ jobs:
       run: pytest -v -rs tests
 
   pygfx:
-    name: pygfx test suite on wgpudawn
+    name: pygfxdawn test suite
     needs: wheels
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
-    - name: The pinned commit of pygfx (upstream.json)
+    - name: The pinned commit of pygfxdawn (upstream.json)
       id: pygfx
       run: |
-        echo "ref=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfx']['commit'])")" >> $GITHUB_OUTPUT
-        echo "repository=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfx']['repository'].split('github.com/')[1])")" >> $GITHUB_OUTPUT
+        echo "ref=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfxdawn']['commit'])")" >> $GITHUB_OUTPUT
+        echo "repository=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfxdawn']['repository'].split('github.com/')[1])")" >> $GITHUB_OUTPUT
     - uses: actions/checkout@v7
       with:
         repository: ${{ steps.pygfx.outputs.repository }}
@@ -234,34 +234,32 @@ jobs:
         path: dist
     - uses: actions/setup-python@v7
       with:
-        python-version: "3.13"
+        python-version: "3.14"
     - name: Install llvmpipe and lavapipe for offscreen canvas
       run: |
         sudo apt-get update -y -qq
         sudo apt-get install -y libegl1-mesa-dev libgl1-mesa-dri libxcb-xfixes0-dev mesa-vulkan-drivers libvulkan1
-    - name: Install wgpudawn, the wgpu shim (instead of wgpu-py), and pygfx
+    - name: Install wgpudawn and pygfxdawn
       run: |
         pip install dist/*.whl
-        # Not shipped; takes the place of wgpu-py so that `import wgpu` is wgpudawn
-        pip install ./tests/wgpu_shim
         pip install "./pygfx-src[tests]"
         pip list
-    - name: Check that pygfx runs on wgpudawn
+    - name: Check that pygfxdawn runs on this wheel
       run: |
         cd pygfx-src
         python - <<'PY'
-        import wgpu, wgpudawn, pygfx
-        from importlib.metadata import files
-        assert wgpu.GPUDevice is wgpudawn.GPUDevice
-        assert not any("wgpu_native" in str(f) for f in files("wgpu")), "wgpu-py is installed"
-        device = pygfx.renderers.wgpu.get_shared().device
+        import glob, sys, wgpudawn, pygfxdawn
+        wheel, = glob.glob("../dist/*.whl")
+        assert wheel.split("-")[1] == wgpudawn.__version__, wgpudawn.__version__
+        assert "wgpu" not in sys.modules, "wgpu-py is used"
+        device = pygfxdawn.renderers.wgpu.get_shared().device
         assert type(device).__module__.startswith("wgpudawn.backends.dawn"), type(device)
-        print("pygfx", pygfx.__version__, "on", device.adapter.summary)
+        print("pygfxdawn", pygfxdawn.__version__, "on", device.adapter.summary)
         PY
-    - name: Unit tests of pygfx
+    - name: Unit tests of pygfxdawn
       run: |
         cd pygfx-src
-        # confcutdir: the checkout of pygfx is inside ours; not our conftest
+        # confcutdir: the checkout of pygfxdawn is inside ours; not our conftest
         pytest -v tests --confcutdir=$PWD
 
   pyodide:
@@ -293,7 +291,7 @@ jobs:
       with:
         name: dist-wheel-pyodide
         path: dist/*.whl
-    - name: Build freetype-py for Pyodide (for the website; pygfx needs it)
+    - name: Build freetype-py for Pyodide (for the website; pygfxdawn needs it)
       run: |
         source ${PYODIDE_XBUILDENV_PATH}/${PYODIDE_VERSION}/emsdk/emsdk_env.sh
         pip install cmake ninja
@@ -333,17 +331,17 @@ jobs:
           tests/test_wgpu_render_tex.py tests/test_wgpu_texture.py -k "not spirv"
 
   website:
-    name: Website (pygfx examples in the browser)
+    name: Website (pygfxdawn examples in the browser)
     needs: pyodide
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
     - uses: actions/checkout@v7
-    - name: The pinned commit of pygfx (upstream.json)
+    - name: The pinned commit of pygfxdawn (upstream.json)
       id: pygfx
       run: |
-        echo "ref=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfx']['commit'])")" >> $GITHUB_OUTPUT
-        echo "repository=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfx']['repository'].split('github.com/')[1])")" >> $GITHUB_OUTPUT
+        echo "ref=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfxdawn']['commit'])")" >> $GITHUB_OUTPUT
+        echo "repository=$(python3 -c "import json; print(json.load(open('upstream.json'))['pygfxdawn']['repository'].split('github.com/')[1])")" >> $GITHUB_OUTPUT
     - uses: actions/checkout@v7
       with:
         repository: ${{ steps.pygfx.outputs.repository }}

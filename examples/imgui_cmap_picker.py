@@ -15,7 +15,7 @@ import numpy as np
 
 import wgpudawn as wgpu
 from imgui_bundle import imgui
-from rendercanvas.auto import RenderCanvas, loop
+from rendercanvasdawn.auto import RenderCanvas, loop
 from wgpudawn.utils.imgui import ImguiRenderer
 
 from cmap import Colormap

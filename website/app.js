@@ -72,7 +72,7 @@ function show(example, how = {}) {
     scrollTo({ top: 0, behavior: 'instant' });
   } else {
     closeExample();
-    document.title = 'wgpudawn: the pygfx examples, live in your browser';
+    document.title = 'wgpudawn: the pygfxdawn examples, live in your browser';
     openGallery(from !== undefined);
   }
 }
@@ -131,7 +131,7 @@ addEventListener('keydown', (event) => {
   }
 });
 
-// A new <canvas id="canvas"> for the example that starts: rendercanvas takes
+// A new <canvas id="canvas"> for the example that starts: rendercanvasdawn takes
 // the element with that id, and removes it when the canvas closes
 function mountCanvas(frame, before, attrs) {
   const canvas = h('canvas', { id: 'canvas', ...attrs });
@@ -291,7 +291,7 @@ function openExample(example, how) {
   $('description').textContent = example.description;
   $('category').textContent = manifest.categories.find((c) => c.id === example.category).title;
   $('lines').textContent = `${example.lines} lines`;
-  $('github').href = `${manifest.versions.pygfx_repository || 'https://github.com/pygfx/pygfx'}/blob/${manifest.versions.pygfx_commit}/examples/${example.id}.py`;
+  $('github').href = `${manifest.versions.pygfxdawn_repository}/blob/${manifest.versions.pygfxdawn_commit}/examples/${example.id}.py`;
   for (const [id, other] of [['prev', examples[index - 1]], ['next', examples[index + 1]]]) {
     for (const el of [$(id), $(id + '2')]) {
       el.hidden = !other;
@@ -617,9 +617,8 @@ function buildGallery() {
   const versions = [
     ['wgpudawn', v.wgpudawn, v.wgpudawn_commit && `https://github.com/hmaarrfk/wgpudawn/tree/${v.wgpudawn_commit}`],
     ['Dawn', v.dawn],
-    // A fork, when the site needs fixes that are not in pygfx yet
-    ['pygfx', [v.pygfx, v.pygfx_commit && '@ ' + short(v.pygfx_commit), v.pygfx_upstream && '(with fixes)'].filter(Boolean).join(' '),
-      v.pygfx_commit && `${v.pygfx_repository || 'https://github.com/pygfx/pygfx'}/tree/${v.pygfx_commit}`],
+    ['pygfxdawn', [v.pygfxdawn, v.pygfxdawn_commit && '@ ' + short(v.pygfxdawn_commit)].filter(Boolean).join(' '),
+      v.pygfxdawn_commit && `${v.pygfxdawn_repository}/tree/${v.pygfxdawn_commit}`],
     ['wgpu-py API', v.wgpu_py],
     ['Pyodide', manifest.pyodide.version],
   ];
@@ -628,7 +627,7 @@ function buildGallery() {
     const inner = [h('b', null, name), value];
     $('versions').append(h('li', null, href ? h('a', { href, target: '_blank', rel: 'noopener' }, ...inner) : inner[0], href ? null : value));
   }
-  $('fine').textContent = `Built from wgpudawn ${v.wgpudawn} (Dawn ${v.dawn}, the API of wgpu-py ${v.wgpu_py}) and pygfx ${v.pygfx}. `
+  $('fine').textContent = `Built from wgpudawn ${v.wgpudawn} (Dawn ${v.dawn}, the API of wgpu-py ${v.wgpu_py}) and pygfxdawn ${v.pygfxdawn}. `
     + `Python runs in Pyodide ${manifest.pyodide.version}, in this page.`;
 
   if (!webgpu) {

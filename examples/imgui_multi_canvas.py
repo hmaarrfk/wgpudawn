@@ -6,7 +6,7 @@ Example showing how to use multiple imgui contexts to draw to multiple canvases
 
 import wgpudawn as wgpu
 from imgui_bundle import imgui
-from rendercanvas.auto import RenderCanvas, loop
+from rendercanvasdawn.auto import RenderCanvas, loop
 from wgpudawn.utils.imgui import ImguiRenderer
 
 # Create a canvas to render to

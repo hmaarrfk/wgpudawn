@@ -101,26 +101,23 @@ API that the pinned Dawn release does not have.
 ```sh
 python tools/build_dawn.py --prefix ../dawn-prefix        # no-op when up to date
 DAWN_PREFIX=$PWD/../dawn-prefix pip install --no-build-isolation -e .
-pip install --no-deps ./tests/wgpu_shim                   # test-only `wgpu` -> wgpudawn
 ruff format . && ruff check .
 pytest tests codegen
 ```
 
-Then the test suite of pygfx on top of wgpudawn. CI does the same, with the
-commit of pygfx that `upstream.json` pins, so test that one (moving the pin is
+Then the test suite of pygfxdawn. CI does the same, with the
+commit of pygfxdawn that `upstream.json` pins, so test that one (moving the pin is
 the job of the `update-website` skill):
 
 ```sh
-pin=$(python -c "import json; print(json.load(open('upstream.json'))['pygfx']['commit'])")
-[ -d ../pygfx-src ] || git clone https://github.com/pygfx/pygfx ../pygfx-src
+pin=$(python -c "import json; print(json.load(open('upstream.json'))['pygfxdawn']['commit'])")
+[ -d ../pygfx-src ] || git clone https://github.com/ramonaoptics/pygfxdawn ../pygfx-src
 git -C ../pygfx-src fetch -q origin $pin && git -C ../pygfx-src checkout -q $pin
-pip install -e "../pygfx-src[tests]" && pip install --no-deps ./tests/wgpu_shim
+pip install -e "../pygfx-src[tests]"                      # needs Python 3.14
 (cd ../pygfx-src && pytest tests)
 ```
 
-`pip list` must show `wgpu` at the mirrored version with no wgpu-native
-library in it (that would be the real wgpu-py; reinstall the shim).
-Everything must pass. A failure in pygfx's tests is a bug in wgpudawn until
+Everything must pass. A failure in pygfxdawn's tests is a bug in wgpudawn until
 shown otherwise; do not skip tests to get to green.
 
 ## 6. Record
@@ -128,7 +125,6 @@ shown otherwise; do not skip tests to get to green.
 * `upstream.json`: `wgpu-py.version` and `wgpu-py.commit` (the full sha of the
   target; for `main`, the version stays that of the last release).
 * `wgpudawn/__init__.py`: `wgpu_py_version`.
-* `tests/wgpu_shim/pyproject.toml`: `version`.
 * `README.md`: the "Differences with wgpu-py" list, if it changed.
 
 `tests/test_meta.py` checks that these agree.
