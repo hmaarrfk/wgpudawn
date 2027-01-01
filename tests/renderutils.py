@@ -232,7 +232,7 @@ def render_to_screen(
     renderpass_callback=lambda *args: None,
 ):
     """Render to a window on screen, for debugging purposes."""
-    from rendercanvas.glfw import RenderCanvas, loop
+    from rendercanvasdawn.glfw import RenderCanvas, loop
 
     vbos = vbos or []
     vbo_views = vbo_views or []

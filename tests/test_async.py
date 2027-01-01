@@ -6,9 +6,8 @@ import threading
 
 import trio
 import anyio
-from pytest import mark, raises
+from pytest import importorskip, mark, raises
 
-from rendercanvas.raw import RawLoop
 import wgpudawn as wgpu
 from testutils import can_use_wgpu_lib, run_tests
 from wgpudawn import GPUDevice, MapMode, TextureFormat
@@ -101,7 +100,8 @@ def test_async_low_level_none():
 
 
 def test_async_low_level_rendercanvas_asyncadapter():
-    loop = RawLoop()
+    # rendercanvasdawn needs Python 3.14
+    loop = importorskip("rendercanvasdawn.raw").RawLoop()
 
     flag = []
 
@@ -116,7 +116,7 @@ def test_async_low_level_rendercanvas_asyncadapter():
     loop.add_task(task)
     loop.run()
 
-    assert flag[0] == "rendercanvas.utils.asyncadapter"
+    assert flag[0] == "rendercanvasdawn.utils.asyncadapter"
     assert callable(flag[1])
     assert flag[1].__name__ == "call_soon_threadsafe"
     assert flag[1].__func__ is flag[2].__func__
