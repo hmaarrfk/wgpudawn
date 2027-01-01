@@ -2,7 +2,7 @@
 
 WebGPU for Python, on [Dawn](https://dawn.googlesource.com/dawn).
 
-**[See it run in your browser: the pygfx examples, live, on wgpudawn.](https://www.markharfouche.com/wgpudawn/)**
+**[See it run in your browser: the pygfxdawn examples, live, on wgpudawn.](https://www.markharfouche.com/wgpudawn/)**
 
 `wgpudawn` is the API of [wgpu-py](https://github.com/pygfx/wgpu-py) with
 Dawn (Google's WebGPU implementation, the one in Chrome) as its backend,
@@ -14,7 +14,7 @@ instead of wgpu-native.
 >    the great architecture and design of wgpu-py, from the
 >    [pygfx/wgpu-py](https://github.com/pygfx/wgpu-py) project: all credit
 >    for the API, the design and most of the code goes to its authors. Code
->    written for wgpu-py runs unchanged on wgpudawn.
+>    written for wgpu-py runs unchanged with `import wgpudawn as wgpu`.
 > 2. **More of the GPU than WebGPU gives.** Dawn can do much that WebGPU
 >    (in the browser or native) cannot: share textures and buffers with
 >    other APIs and processes, synchronize with them through fences, and
@@ -52,17 +52,18 @@ version of wgpudawn mirrors.
 ## In the browser
 
 **[The gallery](https://www.markharfouche.com/wgpudawn/)** runs the examples of
-[pygfx](https://github.com/pygfx/pygfx) in your browser, on wgpudawn: Pyodide,
+[pygfxdawn](https://github.com/ramonaoptics/pygfxdawn), the fork of
+[pygfx](https://github.com/pygfx/pygfx) for wgpudawn, in your browser: Pyodide,
 the Pyodide wheel of wgpudawn (which uses the WebGPU of the browser through
-Dawn's Emdawnwebgpu) and pygfx (for now with a few fixes on top, see issue 2). It needs a browser with WebGPU and
+Dawn's Emdawnwebgpu) and pygfxdawn. It needs a browser with WebGPU and
 JSPI, such as a recent Chrome or Edge. Every example is run in headless Chrome
 when the site is built; the gallery shows what works and what does not.
 
 ## Status
 
 Early. The wgpu-py tests that do not depend on wgpu-native specifics pass, and
-so does the unit test suite of [pygfx](https://github.com/pygfx/pygfx) (see
-below).
+so does the unit test suite of [pygfxdawn](https://github.com/ramonaoptics/pygfxdawn)
+(see below).
 
 Differences with wgpu-py:
 
@@ -81,28 +82,29 @@ Differences with wgpu-py:
   `push_error_scope()` / `pop_error_scope_async()`, `get_compilation_info_async()`
   and the device-lost promise are implemented.
 
-### Libraries that `import wgpu`
+### pygfx, rendercanvas and fastplotlib on wgpudawn
 
-Libraries such as pygfx and rendercanvas import `wgpu` by name, so by default
-they use wgpu-py, also when wgpudawn is installed. To run them on wgpudawn,
-opt in before anything imports `wgpu`:
+These libraries import `wgpu` by name, i.e. wgpu-py. Each has a fork that
+imports wgpudawn instead, and that is co-installable with the original:
 
-```py
-import wgpudawn
+| Library | On wgpudawn |
+|---|---|
+| [rendercanvas](https://github.com/pygfx/rendercanvas) | [rendercanvasdawn](https://github.com/ramonaoptics/rendercanvasdawn) |
+| [pygfx](https://github.com/pygfx/pygfx) | [pygfxdawn](https://github.com/ramonaoptics/pygfxdawn) |
+| [fastplotlib](https://github.com/fastplotlib/fastplotlib) | [fastplotlibdawn](https://github.com/ramonaoptics/fastplotlibdawn) |
 
-wgpudawn.install_as_wgpu()
-
-import pygfx  # `import wgpu` now gives wgpudawn, in this process
+```sh
+pip install pygfxdawn        # Python 3.14 and up
 ```
 
-After that, `wgpu` and its submodules are wgpudawn's (the same module
-objects), and `wgpu.__version__` is `wgpudawn.wgpu_py_version`. wgpudawn never
-installs a `wgpu` module on disk, so it stays co-installable with wgpu-py.
+```py
+import pygfxdawn as gfx
+from rendercanvasdawn.auto import RenderCanvas, loop
+```
 
-CI runs the unit tests of pygfx this way, using `tests/wgpu_shim`: a test-only
-package named `wgpu` that calls `install_as_wgpu()`, and that takes the place
-of wgpu-py so that pygfx's requirement on it is satisfied. It is not part of
-the wgpudawn package.
+wgpudawn never provides a module named `wgpu`. (`install_as_wgpu()`, which did
+that at runtime up to 0.33.0.1, is gone: use the forks.) CI runs the unit tests
+of pygfxdawn on every wheel for Linux.
 
 ## Beyond WebGPU: Dawn's extras
 
@@ -248,7 +250,6 @@ Dawn is not downloaded or built by `pip install`; build it first:
 ```sh
 python tools/build_dawn.py --prefix /path/to/dawn    # needs git, cmake, ninja, a C++20 compiler
 DAWN_PREFIX=/path/to/dawn pip install -e ".[dev]"
-pip install ./tests/wgpu_shim                        # optional: for the tests that use rendercanvas
 pytest tests codegen
 ```
 
@@ -292,7 +293,7 @@ skills that are part of this repository:
 ```sh
 claude "/update-dawn release"       # to the latest Dawn release, verify, release X.Y.Z.N+1
 claude "/sync-upstream release"     # port a new wgpu-py release, verify, release X.Y.Z.0
-claude "/update-website"            # newer pygfx on the website; check every example; deploy
+claude "/update-website"            # newer pygfxdawn on the website; check every example; deploy
 ```
 
 Without `release`, they stop before tagging. See `.claude/skills/`.

@@ -173,6 +173,39 @@ in parentheses.
 
 <!-- Newest first. `python tools/session_stats.py --markdown` makes the header. -->
 
+## 2027-01-01 - 0.33.0.1, and the forks of pygfx, rendercanvas and fastplotlib
+
+| | |
+|---|---|
+| When (UTC) | 2027-01-01T01:18:37+00:00 to 2027-01-01T13:45:08+00:00 |
+| Duration | 12.44 h wall clock, 2.25 h agent working |
+| Human prompts | 22 |
+| Subagents | 2 |
+
+Asked, in order: fork pygfx, rendercanvas and fastplotlib so that they import
+wgpudawn, and make the four work together; release them on PyPI and conda;
+then remove `install_as_wgpu()`, which the forks make unnecessary.
+
+* The forks are rendercanvasdawn 3.1.2.1, pygfxdawn 0.18.0.1 and fastplotlibdawn
+  0.7.1.1, on PyPI, for Python 3.14 and up.
+* wgpudawn 0.33.0.1 (`8b37621`): recognizes the event loop of rendercanvasdawn
+  (`ae860ae`), does not release Dawn objects or process events on the event
+  pump's thread (`9411776`, `8b37621`), bundles what PyInstaller missed
+  (`f6b0de2`). 8 files, hashes equal to the run's artifacts.
+* Removed: `wgpudawn.install_as_wgpu()`, `tests/wgpu_shim/`. Breaking for who
+  calls it: use the forks. The pinned pygfx of CI and of the website is now
+  pygfxdawn (`upstream.json`); the website no longer drops features that a GPU
+  lacks, because pygfxdawn asks for them only where they exist.
+* Checked locally: pytest 239 passed; codegen 17 passed; pygfxdawn 474 passed
+  on llvmpipe; website 208 of 208 on a GPU, three more than before
+  (`depth_bias`, `stencil_clipping_caps`, `transparency_depth_prepass`).
+* What went wrong. The first tag of 0.33.0.1 was cancelled before it published:
+  an application that used the release candidate found two bugs. Test the wheels
+  of CI in an application before the tag.
+* Open: `test_float32_rendering` of pygfxdawn fails on an Intel GPU, also with
+  0.33.0.1: 64 blends are off by 2.8e-6, and it allows 2e-6. Issue 2 (fixes
+  that pygfx needs) is outdated by pygfxdawn.
+
 ## 2026-11-22 - 0.33.0.0: Dawn v20261120, Pyodide 314.0.8, the infrastructure
 
 | | |

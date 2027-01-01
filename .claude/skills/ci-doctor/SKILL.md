@@ -8,8 +8,8 @@ argument-hint: "[run id or URL, default: the last run on main] [diagnose]"
 
 Everything this project claims is checked by one workflow, `CI`
 (`.github/workflows/wheels.yml`): lint and codegen, the sdist, six wheels with Dawn
-linked in, the tests of each wheel, the test suite of pygfx on wgpudawn, the
-Pyodide wheel, the website (every pygfx example in headless Chrome), the
+linked in, the tests of each wheel, the test suite of pygfxdawn, the
+Pyodide wheel, the website (every pygfxdawn example in headless Chrome), the
 deployment of the website (pushes to `main`) and the publication to PyPI
 (tags). A red `main` blocks every other maintenance task and every release,
 so it is fixed first. Your job is to get from "a run failed" to a green run of
@@ -102,8 +102,8 @@ What this project has seen (`git log` and `WORKLOG.md` have the details):
   seconds, with no steps and the annotation "The configuration
   'macos-14-arm64-us-default' is not supported"); the tests run on `macos-15`
   and `macos-26`.
-* The pygfx job: `ValueError: option names {'--regenerate-screenshots'} already
-  added`: pytest loaded our `conftest.py` and the one of pygfx (its checkout is
+* The pygfxdawn job: `ValueError: option names {'--regenerate-screenshots'} already
+  added`: pytest loaded our `conftest.py` and the one of pygfxdawn (its checkout is
   inside ours). That is what `--confcutdir=$PWD` is for.
 * A change to the CMake arguments of one platform rebuilds Dawn for that
   platform only (the cache key has a hash of `tools/build_dawn.py --print-config`);

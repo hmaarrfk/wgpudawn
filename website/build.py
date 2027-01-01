@@ -1,9 +1,9 @@
-"""Build the website: the examples of pygfx, running in the browser on wgpudawn.
+"""Build the website: the examples of pygfxdawn, running in the browser on wgpudawn.
 
     python website/build.py --pygfx ../pygfx-src --wheels <dir> --out site
 
 ``--wheels`` is a directory with the wheels that the pages install: wgpudawn
-for Pyodide, pygfx (pure Python), freetype-py (``build_freetype.sh``) and
+for Pyodide, pygfxdawn (pure Python), freetype-py (``build_freetype.sh``) and
 PyAV with FFmpeg (``build_pyav.sh``, only for the examples that read video).
 The other packages are pinned in ``pyodide.json``: those of PyPI are
 downloaded here (into ``--cache``) and served by the site, so that a page
@@ -92,7 +92,7 @@ PYODIDE_PACKAGES = {
     "requests": "requests",
     "tqdm": "tqdm",
 }
-# What an example imports without saying so: pygfx imports these when the
+# What an example imports without saying so: pygfxdawn imports these when the
 # example calls the function. (pattern in the source, imported modules.)
 # Loaded up front, a package costs a download; loaded on import, it also costs
 # a switch of the WebAssembly stack (JSPI) in the middle of the example.
@@ -169,11 +169,11 @@ def parse_example(path):
     top = {m.split(".")[0] for m in modules}
     for module in modules:
         # The window-system backends of rendercanvas
-        if re.fullmatch(r"rendercanvas\.(qt|pyside\d|pyqt\d)", module):
+        if re.fullmatch(r"rendercanvasdawn\.(qt|pyside\d|pyqt\d)", module):
             top.add("PySide6")
-        elif module in ("rendercanvas.wx", "rendercanvas.glfw"):
+        elif module in ("rendercanvasdawn.wx", "rendercanvasdawn.glfw"):
             top.add(module.split(".")[1])
-    if any(m.startswith("wgpu.utils.imgui") for m in modules):
+    if any(m.startswith("wgpudawn.utils.imgui") for m in modules):
         top.add("imgui_bundle")
 
     def setting(name):
@@ -643,7 +643,7 @@ def git(cwd, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pygfx", required=True, help="A checkout of pygfx")
+    parser.add_argument("--pygfx", required=True, help="A checkout of pygfxdawn")
     parser.add_argument("--wheels", required=True, help="Directory with the wheels")
     parser.add_argument("--out", required=True, help="Output directory")
     parser.add_argument(
@@ -700,7 +700,7 @@ def main():
     for name in sorted(os.listdir(args.wheels)):
         if name.endswith(".whl"):
             wheels[name.split("-")[0]] = name
-    for key in ("wgpudawn", "pygfx", "freetype_py"):
+    for key in ("wgpudawn", "pygfxdawn", "freetype_py"):
         if key not in wheels:
             raise SystemExit(f"No {key} wheel in {args.wheels}")
 
@@ -710,10 +710,9 @@ def main():
     base_packages = closure(lock, pyodide["packages"])
     base_wheels = [
         os.path.join(args.wheels, wheels[k])
-        for k in ("wgpudawn", "freetype_py", "pygfx")
+        for k in ("wgpudawn", "freetype_py", "pygfxdawn")
     ] + [pypi_wheel(spec, lock, args.cache) for spec in pyodide["pypi_always"]]
-    # wgpu is wgpudawn here (install_as_wgpu)
-    check_requires(base_wheels, [*base_packages, "wgpu"], "pypi_always or packages")
+    check_requires(base_wheels, base_packages, "pypi_always or packages")
     bundle = Bundle()
     for wheel in base_wheels:
         bundle.add_wheel(wheel, "packages/")
@@ -855,11 +854,9 @@ def main():
         "versions": {
             "wgpudawn": wheels["wgpudawn"].split("-")[1],
             "wgpudawn_commit": git(ROOT, "rev-parse", "HEAD"),
-            "pygfx": wheels["pygfx"].split("-")[1],
-            "pygfx_commit": pygfx_commit,
-            # Where that commit is: pygfx/pygfx, or a fork with fixes on top
-            "pygfx_repository": upstream["pygfx"]["repository"],
-            "pygfx_upstream": upstream["pygfx"].get("upstream", ""),
+            "pygfxdawn": wheels["pygfxdawn"].split("-")[1],
+            "pygfxdawn_commit": pygfx_commit,
+            "pygfxdawn_repository": upstream["pygfxdawn"]["repository"],
             "dawn": upstream["dawn"]["tag"],
             "wgpu_py": upstream["wgpu-py"]["version"],
         },

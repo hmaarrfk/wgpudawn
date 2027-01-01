@@ -13,7 +13,7 @@ import webbrowser
 import numpy as np
 import png  # provided by the pypng package
 
-from rendercanvas.offscreen import RenderCanvas
+from rendercanvasdawn.offscreen import RenderCanvas
 
 try:
     from .cube import setup_drawing_sync

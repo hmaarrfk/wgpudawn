@@ -8,7 +8,7 @@ An example demonstrating a wgpu app with basic imgui usage and events.
 import wgpudawn as wgpu
 import sys
 from imgui_bundle import imgui, imgui_ctx
-from rendercanvas.auto import RenderCanvas, loop
+from rendercanvasdawn.auto import RenderCanvas, loop
 from wgpudawn.utils.imgui import ImguiRenderer
 
 

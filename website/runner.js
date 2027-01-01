@@ -1,6 +1,6 @@
-// Runs the pygfx examples in Pyodide, on wgpudawn (Dawn's Emdawnwebgpu, i.e.
+// Runs the pygfxdawn examples in Pyodide, on wgpudawn (Dawn's Emdawnwebgpu, i.e.
 // the WebGPU of this browser). One interpreter serves the whole visit: it is
-// started once (Pyodide, the packages, pygfx), and each example then runs in a
+// started once (Pyodide, the packages, pygfxdawn), and each example then runs in a
 // fresh __main__ after what the previous one left running was ended
 // (webhost.py). What a page load costs is paid once, not per example.
 //
@@ -82,7 +82,7 @@ const blocking = canBlock();
 
 // When the example that runs presents its first picture: the page keeps the
 // screenshot up until then. A canvas is presented by taking its texture
-// (WebGPU) or by putting an image in it (the bitmap fallback of rendercanvas).
+// (WebGPU) or by putting an image in it (the bitmap fallback of rendercanvasdawn).
 let onFrame = null;
 function watchFrames() {
   const seen = () => {
@@ -284,7 +284,7 @@ export function boot(first) {
   const stdlibKept = stdlib ? kept(stdlib) : null;
   if (stdlib) download(stdlib).catch(() => {});
   const base = fetchFile(manifest.base, (at, size) => {
-    if (!core.ready) report(`Loading Python, and pygfx (${megabytes(at)} of ${megabytes(size)} MB)`);
+    if (!core.ready) report(`Loading Python, and pygfxdawn (${megabytes(at)} of ${megabytes(size)} MB)`);
   });
   base.catch(() => {});
   if (first) for (const [file] of filesOf(first)) fetchFile(file).catch(() => {});
@@ -303,7 +303,7 @@ export function boot(first) {
     });
     if (blob) URL.revokeObjectURL(blob);
     mark('bundle');
-    report('Unpacking pygfx');
+    report('Unpacking pygfxdawn');
     py.unpackArchive(await base, 'zip', { extractDir: '/site' });
     fetched.delete(manifest.base.url);
     // (the compiled modules of the base are small enough to be loaded on import)
@@ -314,7 +314,7 @@ export function boot(first) {
   booted = (async () => {
     const py = await core;
     mark('import');
-    report('Starting pygfx');
+    report('Starting pygfxdawn');
     const knows = (name) => !manifest.pyodide.not_on_import.includes(name)
       && !!(manifest.extras[name] || py._api._import_name_to_package_name.get(name));
     const load = async (name) => {
@@ -326,7 +326,7 @@ export function boot(first) {
     py.globals.set('site_knows', knows);
     py.globals.set('site_load', load);
     py.globals.set('site_blocking', blocking);
-    // pygfx is imported here, not by the first example: when the visitor
+    // pygfxdawn is imported here, not by the first example: when the visitor
     // opens one, this is done
     await py.runPythonAsync(`
 import sys
@@ -334,7 +334,7 @@ sys.path.insert(0, "/site/packages")
 import webhost
 webhost.setup(site_knows, site_load, site_blocking)
 del site_knows, site_load, site_blocking
-import pygfx, rendercanvas.auto
+import pygfxdawn, rendercanvasdawn.auto
 `);
     mark('ready');
     return py;
@@ -414,7 +414,7 @@ async function teardown(py) {
   } finally {
     sink = previous;
   }
-  // rendercanvas removes the canvas that it closes; one that was never used is still there
+  // rendercanvasdawn removes the canvas that it closes; one that was never used is still there
   for (const canvas of document.querySelectorAll('#canvas')) canvas.remove();
 }
 

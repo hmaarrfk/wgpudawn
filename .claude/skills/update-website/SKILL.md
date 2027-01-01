@@ -1,21 +1,21 @@
 ---
 name: update-website
-description: Update the wgpudawn website (the gallery of pygfx examples running in the browser) to a newer pygfx, Pyodide or wgpudawn, check every example in headless Chrome, fix or classify what breaks, and deploy by pushing to main. Use for "update the website", "update the gallery", "bump pygfx", "an example is broken on the site".
-argument-hint: "[pygfx ref, default: main] [pyodide=<version>]"
+description: Update the wgpudawn website (the gallery of pygfxdawn examples running in the browser) to a newer pygfxdawn, Pyodide or wgpudawn, check every example in headless Chrome, fix or classify what breaks, and deploy by pushing to main. Use for "update the website", "update the gallery", "bump pygfxdawn", "an example is broken on the site".
+argument-hint: "[pygfxdawn ref, default: main] [pyodide=<version>]"
 ---
 
 # Update the website
 
 The website (GitHub Pages, deployed by the `CI` workflow on every push to
-`main`) runs the examples of pygfx in the browser: Pyodide + the Pyodide wheel
-of wgpudawn (Dawn's Emdawnwebgpu, i.e. the browser's WebGPU) + pygfx. It is the
+`main`) runs the examples of pygfxdawn in the browser: Pyodide + the Pyodide wheel
+of wgpudawn (Dawn's Emdawnwebgpu, i.e. the browser's WebGPU) + pygfxdawn. It is the
 most demanding test this project has, and the most visible. Your job is to move
 it to newer inputs, to keep every example that worked working, and to leave it
 deployed. Do not ask the user anything that you can find out by running code.
 
 Arguments (optional): `$ARGUMENTS`
 
-* a pygfx ref (branch, tag or sha). Default: `main`.
+* a pygfxdawn ref (branch, tag or sha). Default: `main`.
 * `pyodide=<version>`: also move to that Pyodide release (see step 5).
 
 Whether this is due: `python tools/maintenance_status.py --only pygfx,pyodide`.
@@ -23,10 +23,10 @@ The site is also rebuilt, with the pinned inputs, by every push to `main`.
 
 ## How it fits together
 
-* `website/build.py` assembles the site from a pygfx checkout and a directory
+* `website/build.py` assembles the site from a pygfxdawn checkout and a directory
   of wheels. It writes `examples.json` (the examples, with what the pages need
   for each), one content-named `base.<hash>.zip` with everything that every
-  example needs (wgpudawn, pygfx, the pinned wheels from PyPI, the examples),
+  example needs (wgpudawn, pygfxdawn, the pinned wheels from PyPI, the examples),
   compiled to bytecode when `python3.14` is on the PATH, and per-example extras
   (`wheels/`, `data/`, `imageio/`). Nothing is fetched from PyPI at run time:
   every package is pinned in `website/pyodide.json` (`pypi_always`,
@@ -52,13 +52,13 @@ The site is also rebuilt, with the pinned inputs, by every push to `main`.
   reports the time from click to first frame.
 * `website/diagnose.html`: a page that tests a browser step by step (WebGPU,
   JSPI, Pyodide, wgpudawn), for bug reports. It does not use the site's code.
-* `upstream.json` `pygfx.commit`: the pinned pygfx, used for the website and
-  for the CI job that runs pygfx's test suite on wgpudawn.
+* `upstream.json` `pygfxdawn.commit`: the pinned pygfxdawn, used for the website and
+  for the CI job that runs pygfxdawn's test suite on wgpudawn.
 
 ## 1. Build locally
 
 ```sh
-[ -d ../pygfx-src ] || git clone https://github.com/pygfx/pygfx ../pygfx-src
+[ -d ../pygfx-src ] || git clone https://github.com/ramonaoptics/pygfxdawn ../pygfx-src
 git -C ../pygfx-src fetch -q origin <ref> && git -C ../pygfx-src checkout -q FETCH_HEAD
 rm -rf ../web-wheels && mkdir -p ../web-wheels      # empty: build.py takes one wheel per package, whichever sorts last
 pip wheel --no-deps -w ../web-wheels ../pygfx-src
@@ -131,7 +131,7 @@ For each example that fails, find out why, in this order:
    means exactly that). Draw one frame of the example on wgpudawn, offscreen
    (below), fix the backend, add a test in `tests/`. A difference with what
    wgpu-py does that a user would notice is a wgpudawn bug.
-4. **pygfx or the example is wrong** per the WebGPU/WGSL spec (Tint is
+4. **pygfxdawn or the example is wrong** per the WebGPU/WGSL spec (Tint is
    strict): do not work around it here. Leave it failing, say why in
    `website/notes.json`, and put the precise report (file, error, spec rule,
    suggested fix) in your final report; the `upstream-report` skill turns
@@ -141,8 +141,8 @@ Keep `website/notes.json` true in both directions: add a note for an example
 that newly fails for reason 2 (not provided yet) or 4, and remove the note of
 an example that works now.
 
-One frame of an example, natively (the development environment has pygfx
-editable and the shim that makes `import wgpu` wgpudawn; adapt the names
+One frame of an example, natively (the development environment has pygfxdawn
+editable; adapt the names
 `canvas`, `renderer`, `scene`, `camera` to the example):
 
 ```sh
@@ -204,7 +204,7 @@ and the pinned wheels stay valid (314.0.7 -> 314.0.8 was such a move).
 
 ## 6. Record, commit, deploy
 
-* `upstream.json`: `pygfx.commit` = the full sha that you built with.
+* `upstream.json`: `pygfxdawn.commit` = the full sha that you built with.
 * Commit on `main` (follow the user's commit message conventions) and push.
   CI builds the site, checks every example on SwiftShader against
   `expected.json`, and deploys. Watch it
@@ -220,9 +220,9 @@ and the pinned wheels stay valid (314.0.7 -> 314.0.8 was such a move).
 
 ## 7. Report
 
-End with: the pygfx range (old sha -> new sha) and other inputs that changed,
+End with: the pygfxdawn range (old sha -> new sha) and other inputs that changed,
 the counts (work / fail / cannot run) before and after, every example whose
-status changed and why, fixes made in wgpudawn, reports for pygfx, the CI run,
+status changed and why, fixes made in wgpudawn, reports for pygfxdawn, the CI run,
 and the URL.
 
 

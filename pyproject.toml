@@ -38,9 +38,9 @@ tests = [
     "imageio",
     "anyio",
     "trio",
-    "rendercanvas>=3.0.1",
+    "rendercanvasdawn>=3.1.2.1; python_version >= '3.14'",
 ]
-examples = ["pypng", "rendercanvas>=3.0.1", "glfw", "imgui_bundle"]
+examples = ["pypng", "rendercanvasdawn>=3.1.2.1; python_version >= '3.14'", "glfw", "imgui_bundle"]
 dev = ["wgpudawn[codegen,lint,tests,examples]"]
 
 [project.entry-points."pyinstaller40"]

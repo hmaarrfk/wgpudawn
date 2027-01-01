@@ -1,12 +1,9 @@
-"""Test that the async API of wgpudawn works in the event loops of rendercanvas.
+"""Test that the async API of wgpudawn works in the event loops of rendercanvasdawn.
 
-Since rendercanvas 3, ``loop.add_task()`` runs a task on rendercanvas' own
-micro-framework (``rendercanvas.utils.asyncadapter``), also when the loop is
+``loop.add_task()`` runs a task on the micro-framework of rendercanvasdawn
+(``rendercanvasdawn.utils.asyncadapter``), also when the loop is
 the asyncio or trio loop. A GPUPromise awaited in such a task, and the
 ``sleep`` and ``Event`` of ``wgpudawn._async``, must work there.
-
-The same goes for rendercanvasdawn, the fork of rendercanvas that imports
-wgpudawn itself.
 """
 
 import importlib
@@ -23,24 +20,15 @@ from testutils import run_tests, can_use_wgpu_lib
 if not can_use_wgpu_lib:
     pytest.skip("Skipping tests that need the wgpu lib", allow_module_level=True)
 
-# rendercanvas imports wgpu by name, so this only tests wgpudawn when `wgpu`
-# is wgpudawn, i.e. when the test-only shim (tests/wgpu_shim) is installed.
-try:
-    import wgpu as _wgpu_by_name
-except ImportError:
-    _wgpu_by_name = None
-wgpu_is_wgpudawn = getattr(_wgpu_by_name, "GPUDevice", None) is wgpu.GPUDevice
+# rendercanvasdawn needs Python 3.14
+offscreen = pytest.importorskip("rendercanvasdawn.offscreen")
 
 
 @pytest.mark.parametrize("loop_name", ["raw", "asyncio", "trio"])
-@pytest.mark.parametrize("package", ["rendercanvas", "rendercanvasdawn"])
-def test_promises_in_a_rendercanvas_task(package, loop_name):
-    if package == "rendercanvas" and not wgpu_is_wgpudawn:
-        pytest.skip("Needs tests/wgpu_shim (rendercanvas imports wgpu)")
-    offscreen = pytest.importorskip(f"{package}.offscreen")
+def test_promises_in_a_rendercanvas_task(loop_name):
     if loop_name == "trio":
         pytest.importorskip("trio")
-    loop = importlib.import_module(f"{package}.{loop_name}").loop
+    loop = importlib.import_module(f"rendercanvasdawn.{loop_name}").loop
     canvas_class = offscreen.RenderCanvas
     canvas_class.select_loop(loop)
     try:
@@ -102,7 +90,7 @@ def test_promises_in_a_rendercanvas_task(package, loop_name):
     if "error" in results:
         raise results["error"]
     assert results.get("done"), results
-    assert results["async_lib"] == f"{package}.utils.asyncadapter"
+    assert results["async_lib"] == "rendercanvasdawn.utils.asyncadapter"
     assert results["data"].tolist() == [0, 1, 2, 3]
 
 

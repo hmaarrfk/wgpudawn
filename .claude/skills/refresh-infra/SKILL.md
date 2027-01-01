@@ -12,7 +12,7 @@ is installed without a pin releases something incompatible. This skill is the
 periodic pass that moves the infrastructure before it breaks, in small
 commits that can be bisected. It does not change what wgpudawn is: not the
 Dawn release (`update-dawn`), not the wgpu-py version (`sync-upstream`), not
-pygfx or Pyodide on the website (`update-website`). Do not ask the user
+pygfxdawn or Pyodide on the website (`update-website`). Do not ask the user
 anything that you can find out by reading or running code.
 
 Arguments (optional): `$ARGUMENTS`: one of the groups below, or `all`.

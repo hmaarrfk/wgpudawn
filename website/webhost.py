@@ -31,8 +31,6 @@ EXAMPLES = ROOT + "/examples"
 STORE = ROOT + "/store"
 IMAGE_STORE = ROOT + "/images"
 IMAGES = "/imageio/.imageio/images"  # imageio's user directory
-# What pygfx requires on every device (pygfx/renderers/wgpu/engine/shared.py)
-PYGFX_DEFAULT_FEATURES = {"float32-filterable", "depth32float-stencil8"}
 
 _placed = set()  # data entries that are in EXAMPLES now
 _images = set()  # sample images that are in IMAGES now
@@ -105,14 +103,11 @@ def setup(knows, load, blocking=True):
         pyodide.ffi.can_run_sync = lambda: False
     for path in (STORE, IMAGE_STORE, IMAGES, EXAMPLES + "/data", "/tmp/pygfx"):
         os.makedirs(path, exist_ok=True)
-    os.environ["PYGFX_DATA_DIR"] = "/tmp/pygfx"  # pygfx does not know this platform
+    os.environ["PYGFX_DATA_DIR"] = "/tmp/pygfx"  # pygfxdawn does not know this platform
     os.environ["IMAGEIO_USERDIR"] = "/imageio"  # where the page puts the sample images
     sys.meta_path.append(LazyPackages(knows, load, blocking))
     logging.getLogger().addHandler(ReportErrors(level=logging.ERROR))
 
-    import wgpudawn
-
-    wgpudawn.install_as_wgpu()  # pygfx and rendercanvas import wgpu by name
     _size_at_once()
     _paint_per_frame(blocking)
 
@@ -120,7 +115,7 @@ def setup(knows, load, blocking=True):
 def _size_at_once():
     """A canvas knows its size when it is created, as a window on a desktop does.
 
-    In a browser, rendercanvas learns the size of its element from a
+    In a browser, rendercanvasdawn learns the size of its element from a
     ResizeObserver, i.e. after the code that created the canvas has returned
     to the browser. An example that asks for the size right away (to place a
     camera, to lay out) only gets it if something happened to wait in
@@ -128,7 +123,7 @@ def _size_at_once():
     that has the device already, nothing waits. So the size is read here.
     """
     from js import window
-    from rendercanvas import pyodide as backend
+    from rendercanvasdawn import pyodide as backend
 
     original = backend.PyodideRenderCanvas._final_canvas_init
 
@@ -154,13 +149,13 @@ def _size_at_once():
 def _paint_per_frame(blocking):
     """Paint once per animation frame of the browser, and let a paint block.
 
-    rendercanvas 3 chains every paint on one promise that the canvas makes
+    rendercanvasdawn 3 chains every paint on one promise that the canvas makes
     when it is created. Once that has resolved (at the first frame), a paint
     runs as a microtask as soon as it is asked for, not at an animation
     frame. Without blocking, a heavy scene then loses the GPU device in
     software WebGPU (feature_demo/gltf_viewer with --no-blocking), which it
-    does not with rendercanvas 2. So each paint waits for an animation frame
-    here, as it did in rendercanvas 2.
+    does not with rendercanvasdawn 2. So each paint waits for an animation frame
+    here, as it did in rendercanvasdawn 2.
 
     Where Python can block, a draw callback can use the blocking API of
     wgpu, as on a desktop. An animation frame calls Python without a stack
@@ -170,7 +165,7 @@ def _paint_per_frame(blocking):
     """
     from js import window
     from pyodide.ffi import create_proxy
-    from rendercanvas import pyodide as backend
+    from rendercanvasdawn import pyodide as backend
 
     def _rc_request_paint(self):
         frame = getattr(self, "_paint_frame", None)
@@ -217,19 +212,6 @@ async def warm():
             adapter = await wgpudawn.gpu.request_adapter_async(**helper._adapter_kwargs)
         kwargs = helper._device_kwargs.copy()
         required = set(kwargs.get("required_features", set()))
-        # pygfx requires these on every device, but many phone GPUs (Mali,
-        # older Adreno) lack float32-filterable: without them no example would
-        # start. Most examples do not need them; one that does fails by itself.
-        missing = {
-            f for f in PYGFX_DEFAULT_FEATURES & required if f not in adapter.features
-        }
-        if missing:
-            print(
-                f"This GPU does not have {', '.join(sorted(missing))}, which pygfx "
-                "asks for by default; going on without (some examples may fail).",
-                file=sys.stderr,
-            )
-            required -= missing
         extra = kwargs.pop("preferred_features", set()) & adapter.features
         kwargs["required_features"] = required | extra
         helper._the_device = await adapter.request_device_async(**kwargs)
@@ -254,14 +236,14 @@ def run(example_id, data, images):
 
 
 def device_lost():
-    """Whether the GPU device of pygfx is gone (the browser can take it away).
+    """Whether the GPU device of pygfxdawn is gone (the browser can take it away).
 
     A lost device accepts every call and reports no error, and draws nothing:
     what runs on it looks like it works. The page then starts a new
     interpreter, which asks for a new device.
     """
     try:
-        from pygfx.renderers.wgpu.engine.shared import Shared
+        from pygfxdawn.renderers.wgpu.engine.shared import Shared
 
         shared = Shared.get_instance()
         return shared is not None and shared.device._lost_promise._state != "pending"
@@ -270,10 +252,10 @@ def device_lost():
 
 
 def _loops():
-    """The event loops of rendercanvas that exist (one per backend in use)."""
+    """The event loops of rendercanvasdawn that exist (one per backend in use)."""
     loops = {}
     for name, module in list(sys.modules.items()):
-        if name == "rendercanvas" or name.startswith("rendercanvas."):
+        if name == "rendercanvasdawn" or name.startswith("rendercanvasdawn."):
             loop = getattr(module, "loop", None)
             if loop is not None and hasattr(loop, "get_canvases"):
                 loops[id(loop)] = loop

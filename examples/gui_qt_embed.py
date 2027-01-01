@@ -2,7 +2,7 @@
 An example demonstrating a Qt app with a wgpu viz inside.
 If needed, change the PySide6 import to e.g. PyQt6, PyQt5, or PySide2.
 
-The rendercanvas supports multiple GUI backends and allows rendering wgpu in
+rendercanvasdawn supports multiple GUI backends and allows rendering wgpu in
 a widget. This example demonstrates this using Qt.
 
 See https://rendercanvas.readthedocs.io/stable/backends.html for more info,
@@ -27,7 +27,7 @@ for lib in ("PySide6", "PyQt6", "PySide2", "PyQt5"):
     except ModuleNotFoundError:
         pass
 
-from rendercanvas.qt import QRenderWidget  # noqa: E402
+from rendercanvasdawn.qt import QRenderWidget  # noqa: E402
 
 
 class ExampleWidget(QtWidgets.QWidget):
@@ -70,7 +70,7 @@ class ExampleWidget(QtWidgets.QWidget):
         self.addLine(f"Clicked at {time.time():0.1f}")
 
     def whenButton2Clicked(self):
-        # showcases how rendercanvas allows changes to sheduling interactively
+        # showcases how rendercanvasdawn allows changes to sheduling interactively
         if self._paused:
             self.canvas.set_update_mode("continuous", max_fps=60)
             self.button2.setText("pause")

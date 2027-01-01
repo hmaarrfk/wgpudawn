@@ -4,7 +4,7 @@ The wgpu-py API with a Dawn backend, as a standalone package that is
 co-installable with wgpu-py. Read `README.md` first. Two goals, in this order:
 
 1. A drop-in replacement for wgpu-py, version for version. Code written for
-   wgpu-py runs unchanged; nothing below may change that.
+   wgpu-py runs unchanged with `import wgpudawn as wgpu`; nothing below may change that.
 2. Expose what Dawn can do beyond WebGPU (shared textures, buffers and fences
    with other APIs and processes, multi-planar formats, the native
    Vulkan/Metal/D3D objects, ...) to Python, as Dawn's extras in
@@ -27,10 +27,10 @@ co-installable with wgpu-py. Read `README.md` first. Two goals, in this order:
   `tools/gen_cdef.py`), and C++ functions on `dawn/native/` (Dawn's native
   API, e.g. the Vulkan backend's handles) in `NATIVE_PREAMBLE` of
   `build_cffi.py`. All of it is regenerated or rebuilt by `update-dawn`.
-* `wgpudawn.install_as_wgpu()` (`_as_wgpu.py`) is the opt-in way to make
-  `import wgpu` resolve to wgpudawn at runtime. `tests/wgpu_shim/` is a test-only
-  stand-in for wgpu-py that calls it. Never ship that, and never add a `wgpu`
-  module to the wgpudawn package.
+* Libraries that import `wgpu` by name are used through their forks, which
+  import wgpudawn: rendercanvasdawn, pygfxdawn and fastplotlibdawn (on GitHub
+  under `ramonaoptics`). Never add a `wgpu` module to the wgpudawn package, nor
+  anything that redirects `import wgpu`.
 * The version is the git tag (miniver); tags have no `v` prefix. Pushing a tag
   publishes to PyPI. Scheme: `X.Y.Z.N` = mirrored wgpu-py version + wgpudawn
   release counter (see README).
@@ -40,12 +40,11 @@ Dev loop:
 ```sh
 python tools/build_dawn.py --prefix ../dawn-prefix
 DAWN_PREFIX=$PWD/../dawn-prefix pip install --no-build-isolation -e .
-pip install --no-deps ./tests/wgpu_shim
 ruff format . && ruff check . && pytest tests codegen
 ```
 
 On the owner's machine the environment that has all of this is
-`conda activate ../.env` (with `../dawn-prefix`, `../pygfx-src`).
+`conda activate ../.env` (with `../dawn-prefix`, `../pygfx-src`, a checkout of pygfxdawn).
 
 ## Maintenance: use the skills
 
@@ -58,7 +57,7 @@ follow it, also when you were not started through it.
 * `update-dawn`: move to a newer Dawn release (they are almost daily).
 * `sync-upstream`: port a new wgpu-py release or its main.
 * `dawn-extra`: expose a Dawn capability beyond WebGPU (goal 2).
-* `update-website`: newer pygfx or Pyodide on the website (`website/`), or an
+* `update-website`: newer pygfxdawn or Pyodide on the website (`website/`), or an
   example that broke.
 * `refresh-infra`: actions, runner images, cibuildwheel, Python versions, npm
   and other pins.

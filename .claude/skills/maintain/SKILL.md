@@ -1,6 +1,6 @@
 ---
 name: maintain
-description: The periodic maintenance run of wgpudawn, in one command - surveys what is due (CI on main, new Dawn, new wgpu-py, new pygfx or Pyodide for the website, outdated infrastructure, open issues and pull requests, upstream reports, a release), prints a plan, does each due task by following its skill, and ends with the work log entry and a list of the decisions that wait for the owner. Use for "maintain", "do the maintenance", "weekly maintenance", "keep the project updated", "what is due", "run everything", "update everything". With "dry-run" it only surveys and plans; with "release" it may publish when everything is green.
+description: The periodic maintenance run of wgpudawn, in one command - surveys what is due (CI on main, new Dawn, new wgpu-py, new pygfxdawn or Pyodide for the website, outdated infrastructure, open issues and pull requests, upstream reports, a release), prints a plan, does each due task by following its skill, and ends with the work log entry and a list of the decisions that wait for the owner. Use for "maintain", "do the maintenance", "weekly maintenance", "keep the project updated", "what is due", "run everything", "update everything". With "dry-run" it only surveys and plans; with "release" it may publish when everything is green.
 argument-hint: "[dry-run] [release] [post] [only: ci dawn wgpu-py website infra triage upstream release]"
 ---
 
@@ -77,7 +77,7 @@ stop here; the plan is the summary.
 | 2 | Issues and pull requests | `issues` is `DUE` | `.claude/skills/triage/SKILL.md` (pass `post` on) |
 | 3 | A newer Dawn | `dawn` is `DUE` | `.claude/skills/update-dawn/SKILL.md` |
 | 4 | A newer wgpu-py | `wgpu-py` is `DUE` (a new release); `info` (commits on its main) is not due by itself | `.claude/skills/sync-upstream/SKILL.md` |
-| 5 | The website: newer pygfx or Pyodide | `pygfx` or `pyodide` is `DUE` | `.claude/skills/update-website/SKILL.md` |
+| 5 | The website: newer pygfxdawn or Pyodide | `pygfx` or `pyodide` is `DUE` | `.claude/skills/update-website/SKILL.md` |
 | 6 | Infrastructure | `ci-warnings`, `actions`, `python` or `pins` is `DUE` | `.claude/skills/refresh-infra/SKILL.md` |
 | 7 | Reports for other projects | `upstream-reports` says there are findings without a draft | `.claude/skills/upstream-report/SKILL.md` (drafts only) |
 | 8 | The skills and the work log | `skills` or `worklog` is `DUE`; always at the end | step 5 below |
@@ -102,7 +102,7 @@ Why this order:
 * **The website after both**: it is built from the Pyodide wheel of the last
   green run on `main`, so it tests what the two tasks before it produced.
   Every push rebuilds and redeploys it anyway; the task is only due for a
-  newer pygfx or Pyodide.
+  newer pygfxdawn or Pyodide.
 * **Infrastructure after the code**: it is verified on a branch run, which
   should start from a `main` that is known green.
 * **Release last**, from the head of `main`, when its run is green.

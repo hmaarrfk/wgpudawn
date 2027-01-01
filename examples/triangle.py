@@ -20,7 +20,7 @@ This example is meant as a standalone starting point. And is therefore as minima
 
 import wgpudawn as wgpu
 
-from rendercanvas.auto import RenderCanvas, loop
+from rendercanvasdawn.auto import RenderCanvas, loop
 
 
 # the shader code is provided as a string literal for portability
