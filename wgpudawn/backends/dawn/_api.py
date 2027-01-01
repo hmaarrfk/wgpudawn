@@ -42,6 +42,7 @@ from ._helpers import (
     get_memoryview_from_address,
     get_memoryview_and_address,
     to_snake_case,
+    web_find_power_preference,
     ErrorHandler,
     EventPump,
     SafeLibCalls,
@@ -590,9 +591,20 @@ class GPU(classes.GPU):
 
         instance = get_wgpu_instance()
 
-        # H: WGPUFuture f(WGPUInstance instance, WGPURequestAdapterOptions const * options, WGPURequestAdapterCallbackInfo callbackInfo)
-        future = libf.wgpuInstanceRequestAdapter(instance, struct, callback_info)
-        promise._set_future(future)
+        def request(power_preference=None):
+            if power_preference is not None:
+                struct.powerPreference = enummap["PowerPreference." + power_preference]
+            # H: WGPUFuture f(WGPUInstance instance, WGPURequestAdapterOptions const * options, WGPURequestAdapterCallbackInfo callbackInfo)
+            future = libf.wgpuInstanceRequestAdapter(instance, struct, callback_info)
+            promise._set_future(future)
+
+        if IS_WEB and not force_fallback_adapter:
+            # Not every adapter that the browser gives can draw to a canvas
+            web_find_power_preference(
+                power_preference or "high-performance", request, promise._wgpu_set_error
+            )
+        else:
+            request()
 
         # Natively the callback is called on the next wgpuInstanceProcessEvents(),
         # in the browser when the JS promise resolves.
@@ -2590,6 +2602,7 @@ class GPUBuffer(classes.GPUBuffer, GPUObjectBase):
         def buffer_map_callback(status, c_message, _userdata1, _userdata2):
             if status != lib.WGPUMapAsyncStatus_Success:
                 msg = from_c_string_view(c_message)
+                self._map_state = enums.BufferMapState.unmapped
                 promise._wgpu_set_error(
                     RuntimeError(f"Could not map buffer ({status} : {msg}).")
                 )
