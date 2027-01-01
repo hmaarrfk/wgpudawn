@@ -478,8 +478,22 @@ class VersionDiagnostics(DiagnosticsBase):
     def get_dict(self):
         core_libs = ["wgpudawn", "cffi"]
         qt_libs = ["PySide6", "PyQt6", "PySide2", "PyQt5"]
-        gui_libs = ["rendercanvas", *qt_libs, "glfw", "jupyter_rfb", "wx"]
-        extra_libs = ["numpy", "pygfx", "pylinalg", "fastplotlib"]
+        gui_libs = [
+            "rendercanvas",
+            "rendercanvasdawn",
+            *qt_libs,
+            "glfw",
+            "jupyter_rfb",
+            "wx",
+        ]
+        extra_libs = [
+            "numpy",
+            "pygfx",
+            "pygfxdawn",
+            "pylinalg",
+            "fastplotlib",
+            "fastplotlibdawn",
+        ]
 
         info = {}
 

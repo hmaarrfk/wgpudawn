@@ -25,8 +25,8 @@ def detect_current_async_lib():
             libname = ob.__module__.partition(".")[0]
         except AttributeError:
             return None
-        if libname == "rendercanvas":
-            libname = "rendercanvas.utils.asyncadapter"
+        if libname in ("rendercanvas", "rendercanvasdawn"):
+            libname = f"{libname}.utils.asyncadapter"
         elif libname == "pyodide":
             libname = "asyncio"
         return libname
