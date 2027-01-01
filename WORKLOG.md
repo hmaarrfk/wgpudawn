@@ -173,7 +173,7 @@ in parentheses.
 
 <!-- Newest first. `python tools/session_stats.py --markdown` makes the header. -->
 
-## 2027-01-01 - 0.33.0.1, and the forks of pygfx, rendercanvas and fastplotlib
+## 2027-01-01 - 0.33.0.1, 0.33.0.2, and the forks of pygfx, rendercanvas and fastplotlib
 
 | | |
 |---|---|
@@ -196,12 +196,22 @@ then remove `install_as_wgpu()`, which the forks make unnecessary.
   calls it: use the forks. The pinned pygfx of CI and of the website is now
   pygfxdawn (`upstream.json`); the website no longer drops features that a GPU
   lacks, because pygfxdawn asks for them only where they exist.
+* Released 0.33.0.2 (`d96ead6`, tag run 53152892275) with that removal and no
+  other change to the library: 8 files, hashes equal to the run's artifacts, a
+  clean install renders with pygfxdawn and fastplotlibdawn. No candidate first:
+  of the packaging files only the test extras and the test jobs changed.
 * Checked locally: pytest 239 passed; codegen 17 passed; pygfxdawn 474 passed
   on llvmpipe; website 208 of 208 on a GPU, three more than before
   (`depth_bias`, `stencil_clipping_caps`, `transparency_depth_prepass`).
 * What went wrong. The first tag of 0.33.0.1 was cancelled before it published:
   an application that used the release candidate found two bugs. Test the wheels
   of CI in an application before the tag.
+  The first CI run failed in every test job: a test imported rendercanvas, and
+  the local environment still had it. Run the tests in a new environment after
+  removing a dependency.
+* On an Intel GPU (Mesa 26.2.4) the first draw after setup is sometimes lost:
+  `test_set_override.py` fails in most runs, with 0.33.0.0 and with wgpu-py
+  too, and never on llvmpipe. Probably the driver; not reported.
 * Open: `test_float32_rendering` of pygfxdawn fails on an Intel GPU, also with
   0.33.0.1: 64 blends are off by 2.8e-6, and it allows 2e-6. Issue 2 (fixes
   that pygfx needs) is outdated by pygfxdawn.
