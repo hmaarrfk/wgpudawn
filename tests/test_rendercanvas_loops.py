@@ -4,6 +4,9 @@ Since rendercanvas 3, ``loop.add_task()`` runs a task on rendercanvas' own
 micro-framework (``rendercanvas.utils.asyncadapter``), also when the loop is
 the asyncio or trio loop. A GPUPromise awaited in such a task, and the
 ``sleep`` and ``Event`` of ``wgpudawn._async``, must work there.
+
+The same goes for rendercanvasdawn, the fork of rendercanvas that imports
+wgpudawn itself.
 """
 
 import importlib
@@ -26,19 +29,18 @@ try:
     import wgpu as _wgpu_by_name
 except ImportError:
     _wgpu_by_name = None
-if getattr(_wgpu_by_name, "GPUDevice", None) is not wgpu.GPUDevice:
-    pytest.skip(
-        "Needs tests/wgpu_shim (rendercanvas imports wgpu)", allow_module_level=True
-    )
-
-from rendercanvas import offscreen
+wgpu_is_wgpudawn = getattr(_wgpu_by_name, "GPUDevice", None) is wgpu.GPUDevice
 
 
 @pytest.mark.parametrize("loop_name", ["raw", "asyncio", "trio"])
-def test_promises_in_a_rendercanvas_task(loop_name):
+@pytest.mark.parametrize("package", ["rendercanvas", "rendercanvasdawn"])
+def test_promises_in_a_rendercanvas_task(package, loop_name):
+    if package == "rendercanvas" and not wgpu_is_wgpudawn:
+        pytest.skip("Needs tests/wgpu_shim (rendercanvas imports wgpu)")
+    offscreen = pytest.importorskip(f"{package}.offscreen")
     if loop_name == "trio":
         pytest.importorskip("trio")
-    loop = importlib.import_module(f"rendercanvas.{loop_name}").loop
+    loop = importlib.import_module(f"{package}.{loop_name}").loop
     canvas_class = offscreen.RenderCanvas
     canvas_class.select_loop(loop)
     try:
@@ -100,7 +102,7 @@ def test_promises_in_a_rendercanvas_task(loop_name):
     if "error" in results:
         raise results["error"]
     assert results.get("done"), results
-    assert results["async_lib"] == "rendercanvas.utils.asyncadapter"
+    assert results["async_lib"] == f"{package}.utils.asyncadapter"
     assert results["data"].tolist() == [0, 1, 2, 3]
 
 

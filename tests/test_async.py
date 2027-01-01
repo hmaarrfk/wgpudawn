@@ -122,6 +122,20 @@ def test_async_low_level_rendercanvas_asyncadapter():
     assert flag[1].__func__ is flag[2].__func__
 
 
+@mark.parametrize("package", ["rendercanvas", "rendercanvasdawn"])
+def test_async_low_level_detects_rendercanvas_and_its_fork(package):
+    def hook(agen):
+        pass
+
+    hook.__module__ = f"{package}.utils.asyncadapter"
+    old_hooks = sys.get_asyncgen_hooks()
+    sys.set_asyncgen_hooks(firstiter=hook)
+    try:
+        assert detect_current_async_lib() == f"{package}.utils.asyncadapter"
+    finally:
+        sys.set_asyncgen_hooks(*old_hooks)
+
+
 def test_async_low_level_asyncio():
     flag = []
 
