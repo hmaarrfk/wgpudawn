@@ -399,6 +399,12 @@ code, kbd, .mono { font-family: var(--mono); font-size: .92em; }
 }
 .toast .icon { font-size: 16px; margin-top: 1px; color: #ec8176; }
 .check .toast { display: none; }
+.trouble {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 12px; padding: 14px 16px;
+  border: 1px solid var(--accent); border-radius: 10px; background: var(--bg-1); font-size: 14.5px; line-height: 1.45;
+}
+.trouble[hidden], .check .trouble { display: none; }
+.trouble p { flex: 1 1 20em; margin: 0; }
 .under { display: flex; align-items: center; gap: 12px; margin-top: 12px; min-height: 34px; font-size: 13.5px; color: var(--fg-3); }
 .under .state { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .under .state > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

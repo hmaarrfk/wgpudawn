@@ -40,10 +40,13 @@ if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(
     The examples need three things from a browser: WebGPU, Pyodide (Python compiled to
     WebAssembly), and JSPI (WebAssembly stack switching), which lets Python wait for the
     browser. This page tries each of them separately, smallest first, and says where it
-    stops. Nothing is sent anywhere: copy the report at the bottom into a bug report.
+    stops. Nothing is sent by itself: at the end you can open an issue on GitHub with the
+    report filled in, or copy it.
   </p>
+  <p id="about" hidden></p>
   <div class="actions">
     <button class="primary" id="start">Run the tests</button>
+    <button class="primary" id="issue" hidden>Report it on GitHub</button>
     <button id="copy" hidden>Copy the report</button>
   </div>
   <ol class="steps" id="steps"></ol>
@@ -143,6 +146,43 @@ const TESTS = [
       `preferred canvas format: ${navigator.gpu.getPreferredCanvasFormat()}`,
     ];
     device.destroy();
+    return lines.join('\n');
+  }],
+
+  ['WebGPU draws to a canvas', 'On each GPU that the browser gives: with two GPUs, one may not be able to show what it draws', async () => {
+    const lines = [];
+    let works = 0;
+    for (const powerPreference of [undefined, 'high-performance', 'low-power']) {
+      let device;
+      let line = `${powerPreference || 'no preference'}: `;
+      try {
+        const adapter = await navigator.gpu.requestAdapter({ powerPreference });
+        if (!adapter) throw new Error('requestAdapter() returned null.');
+        line += `${adapter.info?.vendor || '?'} ${adapter.info?.architecture || '?'}: `;
+        device = await adapter.requestDevice();
+        let problem = '';
+        const lost = device.lost.then((info) => { problem = problem || `the device was lost (${info.reason}): ${info.message}`; });
+        device.onuncapturederror = (e) => { problem = problem || e.error.message; };
+        const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 480 });
+        const context = canvas.getContext('webgpu');
+        context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat() });
+        const encoder = device.createCommandEncoder();
+        encoder.beginRenderPass({ colorAttachments: [{
+          view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
+        }] }).end();
+        device.queue.submit([encoder.finish()]);
+        await Promise.race([lost, device.queue.onSubmittedWorkDone()]);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        if (problem) throw new Error(problem);
+        works += 1;
+        line += 'works';
+      } catch (err) {
+        line += `DOES NOT WORK: ${err.message}`;
+      }
+      if (device) device.destroy();
+      lines.push(line);
+    }
+    if (!works) throw new Error(lines.join('\n'));
     return lines.join('\n');
   }],
 
@@ -307,6 +347,35 @@ assert np.allclose(b, a * a), b
   }],
 ];
 
+// The example that failed, when the gallery sent the visitor here
+const failure = (() => {
+  const id = new URLSearchParams(location.search).get('ex');
+  if (!id) return null;
+  try {
+    const saved = JSON.parse(localStorage.getItem('wgpudawn-failure'));
+    if (saved && saved.id === id) return saved;
+  } catch { /* not there */ }
+  return { id, log: '' };
+})();
+if (failure) {
+  $('about').hidden = false;
+  $('about').textContent = `The report includes what the example ${failure.id} said when it failed.`;
+}
+
+// A new issue with the report filled in. The address of a page cannot be very
+// long: what does not fit is cut, and the whole report is on the clipboard.
+function issueUrl(text) {
+  const failed = text.split('\n').filter((line) => line.startsWith('[FAILED]')).length;
+  const title = failure ? `Website: ${failure.id} fails` : `Website: browser test, ${failed} failed`;
+  const url = (body) => 'https://github.com/hmaarrfk/wgpudawn/issues/new?' + new URLSearchParams({ title, body });
+  const body = (report, note) => `What happened (please describe):\n\n\n${note}\`\`\`\n${report}\n\`\`\`\n`;
+  if (url(body(text, '')).length < 7000) return url(body(text, ''));
+  const note = 'The report is cut here. The whole one was copied: please paste it over this one.\n\n';
+  let length = text.length;
+  while (url(body(text.slice(0, length), note)).length >= 7000) length = Math.floor(length * 0.9);
+  return url(body(text.slice(0, length), note));
+}
+
 const report = [];
 function row(name, what) {
   const li = document.createElement('li');
@@ -323,6 +392,11 @@ async function run() {
   $('steps').textContent = '';
   report.length = 0;
   report.push(`wgpudawn browser test, ${new Date().toISOString()}`, location.href, '');
+  if (manifest) report.push(`site: ${Object.entries(manifest.versions).map(([name, v]) => `${name}=${v}`).join(' ')}`, '');
+  if (failure) {
+    report.push(`The example that failed: ${failure.id} (${failure.time || 'time unknown'}), drawn by: ${failure.gpu || 'unknown GPU'}`,
+      ...failure.log.trimEnd().split('\n').map((line) => '    ' + line), '');
+  }
   for (const [name, what, test] of TESTS) {
     const li = row(name, what);
     const pre = li.querySelector('pre');
@@ -360,6 +434,7 @@ async function run() {
   $('report').value = report.join('\n');
   $('report').hidden = false;
   $('copy').hidden = false;
+  $('issue').hidden = false;
   $('start').disabled = false;
   $('start').textContent = 'Run the tests again (reloads the page)';
   $('start').onclick = () => location.reload();
@@ -367,6 +442,10 @@ async function run() {
 }
 
 $('start').onclick = run;
+$('issue').onclick = () => {
+  navigator.clipboard?.writeText($('report').value).catch(() => {});
+  window.open(issueUrl($('report').value), '_blank', 'noopener');
+};
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('report').value); $('copy').textContent = 'Copied'; } catch {
     $('report').select();

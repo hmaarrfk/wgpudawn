@@ -94,7 +94,9 @@ the few that read back from the GPU or configure the device must still start.
 It overwrites `results.json`, so run the normal check last. After a change to
 `website/diagnose.html`, open it with `?auto=1` and see every step pass.
 
-(`CHROME_FLAGS="--disable-gpu"` with `--keep-shots` is what CI sees: software
+(`CHROME_FLAGS="--disable-gpu --enable-unsafe-swiftshader
+--use-webgpu-adapter=swiftshader"` with `--keep-shots` is what CI sees (with only
+`--disable-gpu`, Chrome 159 has no WebGPU adapter and every example fails): software
 WebGPU, where Chrome loses the device about a second after an example starts
 drawing and the canvas stays black. "ok" there means "started and reported no
 error until then"; the run on a GPU is the stronger statement. Run it that
