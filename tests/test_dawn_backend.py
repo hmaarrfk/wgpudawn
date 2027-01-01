@@ -491,10 +491,13 @@ def test_release_on_the_event_pump_thread_is_deferred(device):
     def as_the_pump():
         _event_pump._local.pump = True
         buffer._release()
+        # A loop may call back directly: this must neither call Dawn nor hang
+        dawn.process_events()
 
-    thread = threading.Thread(target=as_the_pump)
+    thread = threading.Thread(target=as_the_pump, daemon=True)
     thread.start()
-    thread.join()
+    thread.join(10)
+    assert not thread.is_alive()
     assert buffer._internal is not None
     assert len(_event_pump.deferred) == 1
 

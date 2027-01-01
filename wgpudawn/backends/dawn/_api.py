@@ -766,6 +766,10 @@ gpu = GPU()
 
 def process_events():
     """Let Dawn call the callbacks of completed async operations (native only)."""
+    if _event_pump.on_thread():
+        # A loop called back directly from its call_soon_threadsafe(). This thread
+        # must not call into Dawn, and a deferred release would defer itself again.
+        return
     deferred = _event_pump.deferred
     while deferred:
         deferred.popleft()()
