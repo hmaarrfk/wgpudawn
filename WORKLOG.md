@@ -119,6 +119,11 @@ in parentheses.
   it at the start. When local and CI disagree, find out which one is
   wrong before changing the test. (2026-11-22)
 
+* Numbers in an error message are evidence: compute where each can come from.
+  Two sizes of one image were the image sizes of two drivers, which named the
+  cause. And print which GPU a browser test really ran on: most
+  combinations of flags fell back to SwiftShader without saying so. (2027-01-01)
+
 **Using several agents**
 
 * Parallelize by ownership of files, not by topic: one agent owned three
@@ -172,6 +177,49 @@ in parentheses.
 ## Sessions
 
 <!-- Newest first. `python tools/session_stats.py --markdown` makes the header. -->
+
+## 2027-01-01 - A canvas that loses its device on a machine with two GPUs
+
+| | |
+|---|---|
+| Session | `45c3b747-c6db-4c29-a475-e4e33610ec07` |
+| When (UTC) | 2027-01-01T18:36:36+00:00 to 2027-01-01T18:51:03+00:00 |
+| Duration | 0.24 h wall clock, 0.24 h agent working |
+| Human prompts | 2 (277 words) |
+| Subagents | 0 |
+| Model | `claude-opus-5-6` (Anthropic): 30 requests; tokens: 62 input, 45,858 output, 4,748,008 cache read, 209,855 cache write; price unknown |
+| API-equivalent cost | $0.00 (estimate; see tools/session_stats.py) |
+
+Asked: find out why the website fails in Brave on somebody's Linux machine (the
+device is lost, then errors for each mouse move), and fix it with a pull
+request in the project where it belongs. Later: a hint that the user's machine
+probably has a standard graphics setup. And: after a crash, show visitors of the
+website clearly where they can make a full diagnostic report.
+
+* Not Brave and not Python: on Linux, Chromium allocates the textures of a canvas
+  on one GPU, also when the WebGPU adapter is the other. Reproduced with the
+  same message in Brave and Chrome 159, in plain JavaScript, on a machine with
+  Intel and NVIDIA. The two sizes in the message are those of the same image
+  on the two drivers. Without a power preference, Chromium takes the integrated
+  GPU on battery and the other one otherwise, so it comes and goes.
+* wgpudawn, in a browser on Linux: before the first adapter request, draw to a
+  canvas of one pixel; when that loses the device, use the other power
+  preference if that one works. `tests/test_web_adapter.py` fakes such a
+  browser, because CI has one GPU at most.
+* A buffer whose mapping failed stayed "pending", so each later `map_async()`
+  failed with "Can only map a buffer if its currently unmapped", which hid
+  the lost device. It is unmapped again.
+* The website shows the GPU that draws, not the one that the page would get.
+* A failed example now shows "Create a diagnostic report", which opens
+  `diagnose.html` with that example's errors in the report, and from there a
+  filled-in GitHub issue. That page would have passed on the reporter's
+  machine, because it never drew to a canvas: it now does, for each power
+  preference.
+* Checked: pytest 241 passed, codegen 17, Pyodide in Node 81; the website 208 of
+  208 on two GPUs (where it failed before) and 208 of 208 in software.
+* Open: not tested on the reporter's machine, nor on a laptop (no access to the
+  test laptop from the session). A draft of the report for Chromium is in
+  `nogit/upstream-reports/`, not filed.
 
 ## 2027-01-01 - 0.33.0.1, 0.33.0.2, and the forks of pygfx, rendercanvas and fastplotlib
 
