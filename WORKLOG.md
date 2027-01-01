@@ -223,7 +223,8 @@ website clearly where they can make a full diagnostic report.
   208 on two GPUs (where it failed before) and 208 of 208 in software.
 * Then on a laptop with Intel and NVIDIA, in browser windows on its desktop, with
   `--enable-features=Vulkan`: the error before and a clean run after, in Chrome and
-  in Brave. Without flags Chrome 159 had no WebGPU adapter there.
+  in Brave. With Ubuntu's complete NVIDIA driver and a
+  restart, Chrome 159 shows the error without any flag.
 * Merged (#6, `22e3127`) and released as 0.33.0.3 (tag run 53195191150): 8 files,
   hashes equal to the run's artifacts, a clean install from PyPI makes a
   device. No candidate first, packaging did not change. GitHub had no macOS 26
