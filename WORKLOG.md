@@ -50,6 +50,9 @@ in parentheses.
 
 **Doing the work**
 
+* Before fixing a crash, write down what users must keep. A patch for Chromium that
+  stopped the crash by never using the faster GPU passed every test and was
+  useless to those who bought one. (2027-01-01)
 * A constant in the cdef can carry its value and still be checked: cffi's API
   mode compares `static const int X = value;` with the real header when the
   extension is built, and a wrong value fails the build. So native-only enum
@@ -183,11 +186,12 @@ in parentheses.
 | | |
 |---|---|
 | Session | `45c3b747-c6db-4c29-a475-e4e33610ec07` |
-| When (UTC) | 2027-01-01T18:36:36+00:00 to 2027-01-01T19:08:33+00:00 |
-| Duration | 0.53 h wall clock, 0.53 h agent working |
-| Human prompts | 4 (329 words) |
-| Subagents | 0 |
-| Model | `claude-opus-5-6` (Anthropic): 51 requests; tokens: 106 input, 72,050 output, 10,289,524 cache read, 277,436 cache write; price unknown |
+| When (UTC) | 2027-01-01T18:36:36+00:00 to 2027-01-01T20:55:33+00:00 |
+| Duration | 2.32 h wall clock, 1.33 h agent working |
+| Human prompts | 17 (2931 words) |
+| Subagents | 6 |
+| Model | `claude-fable-5-2` (Anthropic): 22 requests; tokens: 52 input, 46,333 output, 2,090,191 cache read, 117,072 cache write; price unknown |
+| Model | `claude-opus-5-6` (Anthropic): 187 requests; tokens: 424 input, 361,329 output, 35,501,060 cache read, 1,944,107 cache write; price unknown |
 | API-equivalent cost | $0.00 (estimate; see tools/session_stats.py) |
 
 Asked: find out why the website fails in Brave on somebody's Linux machine (the
@@ -222,8 +226,17 @@ website clearly where they can make a full diagnostic report.
   in Brave. Without NVIDIA's graphics libraries (a laptop that keeps that GPU for
   computing) the website worked before too, so such a laptop does not show the
   bug. Without flags Chrome 159 had no WebGPU adapter there.
-* Open: not tested on the reporter's machine. A draft of the report for Chromium
-  is in `nogit/upstream-reports/`, not filed.
+* Merged (#6, `22e3127`) and released as 0.33.0.3 (tag run 53195191150): 8 files,
+  hashes equal to the run's artifacts, a clean install from PyPI makes a
+  device. No candidate first, packaging did not change. GitHub had no macOS 26
+  runner for the run of `main` (three attempts) and for the tag run (two): such
+  a job is "cancelled" after 15 minutes without a step, and re-running the
+  failed jobs is enough.
+* Chromium itself: 162 (main) still has the bug, in a build of our own. A patch that
+  puts WebGPU on the GPU of the display fixed the crash, and the owner rejected
+  it: it takes the fast GPU away from everybody who has one.
+* Open: a fix in Chromium that keeps WebGPU on the NVIDIA GPU is being worked on, and
+  nothing is filed there. Not tested on the reporter's machine.
 
 ## 2027-01-01 - 0.33.0.1, 0.33.0.2, and the forks of pygfx, rendercanvas and fastplotlib
 
