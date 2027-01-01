@@ -183,11 +183,11 @@ in parentheses.
 | | |
 |---|---|
 | Session | `45c3b747-c6db-4c29-a475-e4e33610ec07` |
-| When (UTC) | 2027-01-01T18:36:36+00:00 to 2027-01-01T18:51:03+00:00 |
-| Duration | 0.24 h wall clock, 0.24 h agent working |
-| Human prompts | 2 (277 words) |
+| When (UTC) | 2027-01-01T18:36:36+00:00 to 2027-01-01T19:08:33+00:00 |
+| Duration | 0.53 h wall clock, 0.53 h agent working |
+| Human prompts | 4 (329 words) |
 | Subagents | 0 |
-| Model | `claude-opus-5-6` (Anthropic): 30 requests; tokens: 62 input, 45,858 output, 4,748,008 cache read, 209,855 cache write; price unknown |
+| Model | `claude-opus-5-6` (Anthropic): 51 requests; tokens: 106 input, 72,050 output, 10,289,524 cache read, 277,436 cache write; price unknown |
 | API-equivalent cost | $0.00 (estimate; see tools/session_stats.py) |
 
 Asked: find out why the website fails in Brave on somebody's Linux machine (the
@@ -217,9 +217,13 @@ website clearly where they can make a full diagnostic report.
   preference.
 * Checked: pytest 241 passed, codegen 17, Pyodide in Node 81; the website 208 of
   208 on two GPUs (where it failed before) and 208 of 208 in software.
-* Open: not tested on the reporter's machine, nor on a laptop (no access to the
-  test laptop from the session). A draft of the report for Chromium is in
-  `nogit/upstream-reports/`, not filed.
+* Then on a laptop with Intel and NVIDIA, in browser windows on its desktop, with
+  `--enable-features=Vulkan`: the error before and a clean run after, in Chrome and
+  in Brave. Without NVIDIA's graphics libraries (a laptop that keeps that GPU for
+  computing) the website worked before too, so such a laptop does not show the
+  bug. Without flags Chrome 159 had no WebGPU adapter there.
+* Open: not tested on the reporter's machine. A draft of the report for Chromium
+  is in `nogit/upstream-reports/`, not filed.
 
 ## 2027-01-01 - 0.33.0.1, 0.33.0.2, and the forks of pygfx, rendercanvas and fastplotlib
 
